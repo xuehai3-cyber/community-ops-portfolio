@@ -1,5 +1,8 @@
 # P1 · 宣发四件套（game-content-ops）
 
+> 在线主页：https://xuehai3-cyber.github.io/community-ops-portfolio/
+> 仓库地址：https://github.com/xuehai3-cyber/community-ops-portfolio
+>
 > **一句话**：输入一份版本更新公告，产出一套渠道分发的宣发内容——公众号长文、微博公告长文+抽奖微博、玩家访谈提纲、二创征集文案。
 > **定位**：内容运营日常交付的可复用工作流，不是一次性文案。
 

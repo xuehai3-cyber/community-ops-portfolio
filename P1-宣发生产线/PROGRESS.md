@@ -102,3 +102,19 @@
 - 截图：用 playwright 整页渲染四篇定稿文章，输出到 `screenshots/`（P1-定稿-版本爆料长文/官方推文/玩家访谈提纲/二创征集活动文案.png）。只此一次用于作品集，工作流程不含截图环节
 - skill 重写：`~/.claude/skills/宣发四件套/` 从"面试流程版"改为"真实工作版"——开工前必问 7 项、信息表、渠道交付物表、合规审核清单、排期与复盘模板；删掉作品集/截图/面试话术相关内容
 - 副本已同步到作品集 `skills/宣发四件套/`
+
+## 2026-12-10 · P1 收尾（README / 截图 / git / 主页）
+
+- 产出 P1 README（项目说明、迭代表、台账精选、skill 用法、30秒话术、复现步骤）
+- skill 改名 `game-content-ops`（GitHub/Agent Skills 惯例 kebab-case），中文名保留「宣发四件套」作为副标题；全局目录与仓库副本已同步
+- docs/index.html 作品集主页骨架（4 项目卡片 + P1 四张定稿截图 + 工作流说明），截图副本放 docs/assets/
+- git 仓库初始化，首次提交 d4df4b7（P1 全部内容 + skill + 主页）
+- P1 完成清单：四件套 v1/v2 ✅ 公告原文 ✅ 对照分析 ✅ skill ✅ README ✅ PROGRESS ✅ 截图 ✅ git ✅
+- 待办（需用户确认）：push 到 GitHub + 开 Pages；然后把 docs/index.html 里的 REPO 常量填成仓库地址
+
+## 2026-12-10 · 发布完成
+
+- GitHub 仓库：https://github.com/xuehai3-cyber/community-ops-portfolio（公开，默认分支 main）
+- GitHub Pages：https://xuehai3-cyber.github.io/community-ops-portfolio/（源 main /docs，构建成功）
+- 推送踩坑：全局 git 配了 gh-proxy 的 insteadOf，推送会把地址重写到代理导致失败；解法是本次命令临时忽略全局配置直连 + askpass 传凭据（命令见会话记录），或以后把 insteadOf 去掉
+- 主页 REPO 常量已填，卡片链接直达 GitHub 对应文件
