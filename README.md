@@ -1,9 +1,9 @@
-# 社区运营作品集（community-ops-portfolio）
+# 游戏内容运营作品集（community-ops-portfolio）
 
-> 求职期间自练项目：把完美世界·游戏内容运营岗（重庆）JD 的业务场景自己完整跑了一遍。
-> 不虚构经历——把岗位要干的事用真实数据真做一遍，过程全留痕。
+> **核心**：一套可复用的版本宣发工作流 `game-content-ops`——输入版本公告，输出公众号长文、微博公告+抽奖、社区帖、玩家访谈问卷、二创活动方案；数值核对与合规审核清单化，单期生产从半天压到一小时以内。
+> **目标岗位**：游戏内容运营
 
-**主页**：打开 [docs/index.html](docs/index.html)（部署 GitHub Pages 后可直接访问）
+**在线主页**：https://xuehai3-cyber.github.io/community-ops-portfolio/
 
 | 项目 | 一句话 | 状态 |
 |------|--------|------|
