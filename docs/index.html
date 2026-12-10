@@ -132,7 +132,7 @@
 <script>
   // 部署到 GitHub Pages 后，把 REPO 填成仓库地址（如 https://github.com/你的账号/community-ops-portfolio）
   // 留空时链接按本地相对路径打开。
-  const REPO = '';
+  const REPO = 'https://github.com/xuehai3-cyber/community-ops-portfolio';
   const BASE = REPO ? REPO + '/blob/main/' : '../';
   document.querySelectorAll('a[data-path]').forEach(a => {
     a.href = BASE + encodeURI(a.dataset.path);
