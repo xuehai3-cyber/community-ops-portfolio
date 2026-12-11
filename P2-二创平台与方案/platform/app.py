@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 诛仙2 · AI 二创工坊
-玩家写大白话 → 平台拼装提示词 → 生图 API → 带水印结果
-分工：接口可插拔（CogView 主力，Pollinations 免费兜底）
-水印与投稿协议是版权闭环的一部分（demo 水印，生产环境接官方水印服务）
+玩家写大白话 → 平台拼装专业提示词 → 生图 → 自动带水印输出
+引擎可插拔：CogView-4（默认）/ CogView-3-flash（免费）/ Pollinations（免费兜底）
+水印与投稿协议构成版权闭环的一部分
 """
 import os
 import io
@@ -35,17 +35,19 @@ def load_key():
 ZHIPU_KEY = load_key()
 COGVIEW_URL = "https://open.bigmodel.cn/api/paas/v4/images/generations"
 
-# 三个模板：拼装骨架（风格后缀即“参考锚”的文本层实现；
-# 生产环境接即梦/可灵官方 API 时改用真实图生图，见方案包说明）
-# 注意：CogView-3 不支持负向提示词，“避免 xx”会被当成正向内容生成（实测画成印章），所以只写正向描述
+# 引擎清单：label → (模型, 计费说明)
+ENGINES = {
+    "CogView-4（高清·默认）": ("cogview-4", "按张计费（几分钱级），质量对齐概念美术"),
+    "CogView-3-flash（免费档）": ("cogview-3-flash", "免费，质量有限，仅做管线对比"),
+    "Pollinations（免费兜底）": (None, "完全免费，无需 Key，速度不稳"),
+}
+
 TEMPLATES = {
     "场景复刻": "仙侠游戏场景概念图，{input}，青山云海与古风建筑相映，晨昏柔和光线，体积光穿过云层，画面干净无文字，高细节，官方概念美术风格，构图完整，4k画质",
     "外观设计": "仙侠游戏时装外观设计图，{input}，飘逸布料与精致刺绣细节，全身立绘展示，纯色背景，官方美术风格，正面视角，高清细节，画面干净无文字",
     "剧情四格": "四格漫画，仙侠题材，{input}，水墨淡彩风格，每格构图清晰，人物表情生动，格子之间用细线分隔，整体在一页内，画面干净无文字",
 }
 
-# 示例库：同一方向给“一句话”和“专业版”两种输入，玩家点选即填
-# 设计意图：让零基础玩家看到“大白话就够”，让进阶玩家看到“写细了效果更好”
 EXAMPLES = {
     "场景复刻": [
         {"label": "🌅 一句话 · 青云日出", "text": "我想看青云山最美的一次日出"},
@@ -65,20 +67,15 @@ EXAMPLES = {
 }
 
 # ---------------- 生图接口（可插拔） ----------------
-def gen_cogview(prompt: str, size: str = "1024x1024") -> bytes:
-    body = json.dumps({
-        "model": "cogview-3-flash",
-        "prompt": prompt[:1000],
-        "size": size,
-    }).encode("utf-8")
+def gen_cogview(prompt: str, model: str, size: str = "1024x1024") -> bytes:
+    body = json.dumps({"model": model, "prompt": prompt[:1000], "size": size}).encode("utf-8")
     req = urllib.request.Request(COGVIEW_URL, data=body, headers={
         "Content-Type": "application/json",
         "Authorization": f"Bearer {ZHIPU_KEY}",
     })
     with urllib.request.urlopen(req, timeout=120) as r:
         data = json.loads(r.read().decode("utf-8"))
-    url = data["data"][0]["url"]
-    with urllib.request.urlopen(url, timeout=120) as r:
+    with urllib.request.urlopen(data["data"][0]["url"], timeout=120) as r:
         return r.read()
 
 def gen_pollinations(prompt: str) -> bytes:
@@ -87,11 +84,12 @@ def gen_pollinations(prompt: str) -> bytes:
     with urllib.request.urlopen(req, timeout=180) as r:
         return r.read()
 
-def generate(prompt: str, engine: str):
-    if engine == "CogView（智谱）":
+def generate(prompt: str, engine_label: str):
+    model, _ = ENGINES[engine_label]
+    if model:
         if not ZHIPU_KEY:
-            raise RuntimeError("未找到智谱 key，请设 ZHIPU_API_KEY 或在 settings.json 配置")
-        return gen_cogview(prompt), "cogview-3-flash"
+            raise RuntimeError("未找到智谱 Key：设环境变量 ZHIPU_API_KEY，或切到免费引擎")
+        return gen_cogview(prompt, model), model
     return gen_pollinations(prompt), "pollinations"
 
 def add_watermark(img_bytes: bytes) -> Image.Image:
@@ -109,12 +107,11 @@ def add_watermark(img_bytes: bytes) -> Image.Image:
            fill=(255, 255, 255), font=font, stroke_width=2, stroke_fill=(0, 0, 0, 160))
     return img
 
-# ---------------- 页面装修 ----------------
+# ---------------- 页面 ----------------
 st.set_page_config(page_title="诛仙2 · AI二创工坊", page_icon="🧚", layout="wide")
 
 st.markdown("""
 <style>
-  /* 与作品集 docs/style.css 同一套设计系统 v2「素雅玻璃」 */
   .stApp{background:
     radial-gradient(1100px 500px at 85% -8%,rgba(201,168,106,.12),transparent 62%),
     radial-gradient(900px 460px at -6% 104%,rgba(47,111,104,.08),transparent 60%),
@@ -133,20 +130,22 @@ st.markdown("""
   div[data-testid="stMetric"]{background:rgba(255,253,249,.78);backdrop-filter:blur(10px);
         border:1px solid #e7dfcf;border-radius:12px;padding:14px 18px;
         box-shadow:0 1px 2px rgba(60,50,35,.05);transition:all .2s}
-  div[data-testid="stMetric"]:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(60,50,35,.10)}
-  div[data-testid="stMetric"] label{color:#6f7683;font-size:.85rem}
+  div[data-testid="stMetric"]:hover{transform:translateY(-2px)}
   .exbtn button{width:100%;text-align:left;font-size:.9rem;border-radius:10px;
         border:1px dashed #d8cfc0;background:rgba(255,253,249,.85);
-        white-space:normal;height:auto;padding:9px 14px;color:#3d4450;
-        transition:all .18s}
+        white-space:normal;height:auto;padding:9px 14px;color:#3d4450;transition:all .18s}
   .exbtn button:hover{border-style:solid;border-color:#c9a86a;background:#fffdf9;
         transform:translateY(-2px);box-shadow:0 6px 16px rgba(60,50,35,.10)}
-  .sec-title{font-size:1.18rem;font-weight:700;margin:16px 0 4px;
+  .sec-title{font-size:1.18rem;font-weight:700;margin:18px 0 4px;
         background:linear-gradient(120deg,#23201a 40%,#6b4a35);
         -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .sec-sub{color:#8a7f74;font-size:.88rem;margin:0 0 12px}
   .footnote{color:#8a7f74;font-size:.85rem;text-align:center;margin-top:34px;
         padding-top:18px;border-top:1px solid transparent;
         border-image:linear-gradient(90deg,transparent,#c9a86a,transparent) 1}
+  .empty-wall{border:1px dashed #d8cfc0;border-radius:14px;padding:44px 20px;
+        text-align:center;color:#a9a196;background:rgba(255,253,249,.5)}
+  .empty-wall b{color:#7a6a5a;font-size:1.02rem}
   div[data-testid="stButton"] > button[kind="primary"]{
         background:linear-gradient(135deg,#b34a35,#8a2b1f);border:none;
         box-shadow:0 6px 18px rgba(168,64,47,.28),inset 0 1px 0 rgba(255,255,255,.25);
@@ -158,6 +157,9 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+if "gallery" not in st.session_state:
+    st.session_state["gallery"] = []
+
 st.markdown("""
 <div class="hero">
   <h1>🧚 诛仙2 · AI 二创工坊</h1>
@@ -168,7 +170,7 @@ st.markdown("""
 
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("创作模板", "3 个", help="场景复刻 / 外观设计 / 剧情四格")
-m2.metric("生图引擎", "2 个", help="主引擎 + 免费兜底，接口可插拔")
+m2.metric("生图引擎", "3 个", help="高清默认 + 免费档 + 兜底，接口可插拔")
 m3.metric("官方美术参考", "7 张", help="风格锚：所有生成向官方美术对齐")
 m4.metric("版权闭环", "水印+协议", help="平台内生成自带水印与投稿条款")
 
@@ -176,12 +178,12 @@ left, right = st.columns([1.15, 0.85])
 
 with left:
     st.markdown('<div class="sec-title">🎨 开画</div>', unsafe_allow_html=True)
+    st.caption("选模板 → 写描述 → 生成。描述写大白话或专业画法都行。")
     mode = st.pills("选择模板", list(TEMPLATES.keys()), default="场景复刻",
                     label_visibility="collapsed")
     user_input = st.text_area(
         "你想画什么？大白话就行",
-        height=110,
-        key="user_input_box",
+        height=110, key="user_input_box",
         placeholder="例：我想看青云山最美的一次日出",
     )
     go = st.button("🪄 生成", type="primary", use_container_width=True,
@@ -198,10 +200,95 @@ with right:
         st.button(ex["label"], key=ex["label"], use_container_width=True,
                   on_click=fill_input, args=(ex["text"],))
 
+# ---------------- 生成 ----------------
+if go:
+    prompt = TEMPLATES[mode].format(input=st.session_state["user_input_box"].strip())
+    engine_label = st.session_state.get("engine_choice", list(ENGINES.keys())[0])
+    with st.expander("平台替你补齐的专业画法（自动拼装，玩家无感）", expanded=False):
+        st.write(prompt)
+    t0 = time.time()
+    with st.spinner("画师落笔中…"):
+        try:
+            raw, model_used = generate(prompt, engine_label)
+        except Exception as e:
+            st.error(f"生成失败：{e}")
+            st.info("可切换引擎重试；失败已进问题台账。")
+            st.stop()
+    img = add_watermark(raw)
+    cost = time.time() - t0
+    fname = OUT / f"{int(time.time())}_{mode}.png"
+    img.save(fname)
+    st.session_state["gallery"].insert(0, {"img": fname, "mode": mode, "engine": model_used, "sec": cost})
+    st.success(f"完成！用时 {cost:.0f} 秒 · 引擎 {model_used} · 已自动加水印")
+    st.image(str(fname), width="stretch")
+    st.download_button("⬇️ 保存我的作品", data=open(fname, "rb").read(),
+                       file_name=fname.name, mime="image/png")
+
+# ---------------- 作品墙 ----------------
+st.markdown('<div class="sec-title">🖼 我的作品</div>', unsafe_allow_html=True)
+st.markdown('<div class="sec-sub">本次会话生成的作品都会留在这里，生成后可保存、可重新生成</div>', unsafe_allow_html=True)
+if st.session_state["gallery"]:
+    cols = st.columns(3)
+    for i, item in enumerate(st.session_state["gallery"][:9]):
+        with cols[i % 3]:
+            st.image(str(item["img"]), use_container_width=True)
+            st.caption(f"{item['mode']} · {item['engine']} · {item['sec']:.0f}秒")
+else:
+    st.markdown("""
+    <div class="empty-wall">
+      <b>还没有作品</b><br>在上面写一句大白话、点「生成」，你的画就会出现在这面墙上。<br><br>
+      这个区域是<b>作品展示墙</b>：活动期它就是玩家的「晒图区」——
+      正式环境里这里展示全站精选投稿，带玩家昵称与点赞。
+    </div>
+    """, unsafe_allow_html=True)
+
+# ---------------- 平台是怎么工作的 ----------------
+st.markdown('<div class="sec-title">⚙️ 平台是怎么工作的</div>', unsafe_allow_html=True)
+st.markdown('<div class="sec-sub">玩家只看到输入框；下面是平台替玩家做的事</div>', unsafe_allow_html=True)
+w1, w2, w3 = st.columns(3)
+with w1:
+    st.markdown("#### ① 写大白话")
+    st.markdown("玩家不接触提示词工程。平台用三个模板（场景/外观/四格）承接输入，零基础也能出结构完整的图。")
+with w2:
+    st.markdown("#### ② 拼装专业画法")
+    st.markdown("模板把官方美术的风格要素（构图、光线、质感）拼进提示词——这就是「参考锚」的文本层实现，保证产出不跑偏。")
+with w3:
+    st.markdown("#### ③ 生成与闭环")
+    st.markdown("请求发给生图引擎，返回自动加演示水印、存入作品墙。水印+投稿协议构成授权链，精选后进展示区。")
+
+# ---------------- 生产边界 ----------------
+st.markdown('<div class="sec-title">📐 当前版本与生产版本的边界</div>', unsafe_allow_html=True)
+st.markdown('<div class="sec-sub">诚实标注现状；生产化不是推翻重来，而是替换工程壳</div>', unsafe_allow_html=True)
+tb1, tb2 = st.columns(2)
+with tb1:
+    st.markdown("**当前版本（演示环境）**")
+    st.markdown("""
+    - 单机运行，验证业务流程
+    - 生图同步返回，一次一张
+    - 引擎：CogView-4（默认）/ 免费档可切换
+    - 水印为文字演示水印
+    """)
+with tb2:
+    st.markdown("**生产版本（架构清单）**")
+    st.markdown("""
+    - 前端静态页 + CDN；生成请求进**异步队列**，玩家看到排队位次（排队即活动体验）
+    - GPU 推理服务横向扩容；活动玩家按周期分摊 + 限流
+    - 官方水印服务 + 账号体系 + 内容审核（机审+人审）
+    - 模型费用按张预估进活动预算
+    """)
+st.caption("业务逻辑层（模板拼装 / 参考锚 / 水印闭环 / 活动方案）在生产环境中直接复用，替换的只是工程壳。")
+
+st.markdown('<div class="footnote">诛仙2 AI二创工坊 · 原始公告与数值来自公开渠道 · 示例奖品与条款均为演示设置</div>',
+            unsafe_allow_html=True)
+
+# ---------------- 侧栏 ----------------
 with st.sidebar:
     st.header("⚙️ 画室设置")
-    engine = st.radio("生图引擎", ["CogView（智谱）", "Pollinations（免费兜底）"],
-                      horizontal=True, label_visibility="collapsed")
+    engine_label = st.radio("生图引擎", list(ENGINES.keys()),
+                            index=0, label_visibility="collapsed",
+                            help="CogView-4 为默认高清档；免费档用于对比与兜底")
+    st.session_state["engine_choice"] = engine_label
+    st.caption(ENGINES[engine_label][1])
     size = st.select_slider("画布尺寸", ["1024x1024", "1024x1536", "1536x1024"], value="1024x1024")
     st.divider()
     st.subheader("🖼 官方美术参考")
@@ -210,28 +297,3 @@ with st.sidebar:
         st.image(str(f), use_container_width=True)
     st.divider()
     st.caption("🔒 使用说明\n\n生成内容仅供学习展示，不冒充官方活动产出。")
-
-# ---------------- 生成逻辑 ----------------
-if go:
-    prompt = TEMPLATES[mode].format(input=st.session_state["user_input_box"].strip())
-    with st.expander("平台替你补齐的专业画法（自动拼装，玩家无感）", expanded=False):
-        st.write(prompt)
-    t0 = time.time()
-    with st.spinner(f"画师落笔中…（{engine.split('（')[0]}）"):
-        try:
-            raw, model_used = generate(prompt, engine)
-        except Exception as e:
-            st.error(f"生成失败：{e}")
-            st.info("可以换左侧另一个引擎再试；失败记录会进问题台账。")
-            st.stop()
-    img = add_watermark(raw)
-    cost = time.time() - t0
-    fname = OUT / f"{int(time.time())}_{mode}.png"
-    img.save(fname)
-    st.success(f"完成！用时 {cost:.0f} 秒 · 引擎 {model_used} · 已自动加水印")
-    st.image(img, use_container_width=True)
-    st.download_button("⬇️ 保存我的作品", data=open(fname, "rb").read(),
-                       file_name=fname.name, mime="image/png")
-
-st.markdown('<div class="footnote">诛仙2 AI二创工坊 · 原始公告与数值来自公开渠道 · 示例奖品与条款均为演示设置</div>',
-            unsafe_allow_html=True)
