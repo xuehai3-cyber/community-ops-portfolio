@@ -70,5 +70,14 @@
 </section>
 
 <footer><div class="wrap"><p><a href="index.html">← 全部项目</a></p></div></footer>
+
+<a class="backtop" id="backtop" href="#" aria-label="回到顶部" title="回到顶部">↑</a>
+<script>
+(function(){
+  const b = document.getElementById('backtop');
+  addEventListener('scroll', () => b.classList.toggle('show', scrollY > 600), {passive:true});
+  b.addEventListener('click', e => { e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); });
+})();
+</script>
 </body>
 </html>

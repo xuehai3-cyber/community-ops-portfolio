@@ -44,10 +44,10 @@
       <span>状态：<b style="color:var(--accent)">已完成</b></span>
     </div>
     <div class="kpis">
-      <div><b>4 件</b><span>定稿交付物</span></div>
-      <div><b>6 个</b><span>投放渠道</span></div>
-      <div><b>8 项</b><span>合规审核清单</span></div>
-      <div><b>1 套</b><span>可复用工作流</span></div>
+      <a class="kpi" href="#work"><b>4 件</b><span>定稿交付物</span></a>
+      <a class="kpi" href="#channels"><b>6 个</b><span>投放渠道</span></a>
+      <a class="kpi" href="#compliance"><b>8 项</b><span>合规审核清单</span></a>
+      <a class="kpi" href="#skill"><b>1 套</b><span>可复用工作流</span></a>
     </div>
   </div>
 </div>
@@ -81,13 +81,21 @@
       <figure><img id="lbImg" src="" alt=""><figcaption id="lbCap"></figcaption></figure>
     </div>
     <script>
+    const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
     document.querySelectorAll('.shot img').forEach(img => {
       img.style.cursor = 'zoom-in';
       img.addEventListener('click', () => {
-        document.getElementById('lbImg').src = img.src;
+        lbImg.src = img.src;
+        lbImg.classList.remove('zoom');
         document.getElementById('lbCap').textContent = img.closest('.shot').querySelector('b').textContent;
-        document.getElementById('lb').classList.add('on');
+        lb.classList.add('on');
+        document.body.style.overflow = 'hidden';
       });
+    });
+    lbImg.addEventListener('click', e => { e.stopPropagation(); lbImg.classList.toggle('zoom'); });
+    lb.addEventListener('click', () => { lb.classList.remove('on'); document.body.style.overflow = ''; });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { lb.classList.remove('on'); document.body.style.overflow = ''; }
     });
     </script>
   </div>
@@ -106,8 +114,8 @@
           <div class="step"><b>01 开工确认</b><span>目标、主推卖点、目标人群、排期、奖品预算、合规红线、审核人</span></div>
           <div class="step"><b>02 信息表</b><span>数值、概率、日期、道具名逐行核对，指不到出处标「待确认」</span></div>
           <div class="step"><b>03 选题与首屏</b><span>只放 1-2 个卖点，其余进正文；按人群选角度</span></div>
-          <div class="step"><b>04 渠道交付</b><span>公众号 / 微博公告 / 微博抽奖 / 社区帖 / 访谈问卷 / 二创方案</span></div>
-          <div class="step"><b>05 合规审核</b><span>概率公示、抽奖规则、广告法、未成年人、版权、法务签字</span></div>
+          <div class="step" id="channels"><b>04 渠道交付</b><span>公众号 / 微博公告 / 微博抽奖 / 社区帖 / 访谈问卷 / 二创方案</span></div>
+          <div class="step" id="compliance"><b>05 合规审核</b><span>概率公示、抽奖规则、广告法、未成年人、版权、法务签字</span></div>
           <div class="step"><b>06 排期与复盘</b><span>D-2 预热 / D0 公告+抽奖 / D1-D3 发酵 / D+7 复盘</span></div>
         </div>
         <div class="code">用 game-content-ops 写这期版本宣发</div>
@@ -178,5 +186,25 @@
   </div>
 </footer>
 
+<script>
+document.querySelectorAll('.kpis a.kpi').forEach(a => a.addEventListener('click', () => {
+  const id = a.getAttribute('href').slice(1);
+  const el = document.getElementById(id);
+  if (el && el.classList.contains('step')) {
+    document.querySelectorAll('.step.hl').forEach(x => x.classList.remove('hl'));
+    el.classList.add('hl');
+    setTimeout(() => el.classList.remove('hl'), 2200);
+  }
+}));
+</script>
+
+<a class="backtop" id="backtop" href="#" aria-label="回到顶部" title="回到顶部">↑</a>
+<script>
+(function(){
+  const b = document.getElementById('backtop');
+  addEventListener('scroll', () => b.classList.toggle('show', scrollY > 600), {passive:true});
+  b.addEventListener('click', e => { e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); });
+})();
+</script>
 </body>
 </html>
