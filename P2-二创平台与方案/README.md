@@ -3,7 +3,7 @@
 > 在线主页：https://xuehai3-cyber.github.io/community-ops-portfolio/
 > 仓库地址：https://github.com/xuehai3-cyber/community-ops-portfolio
 >
-> **一句话**：玩家写大白话，平台生成带游戏风格的图——零基础玩家「一句话，进画里」。附完整活动方案包与版权预案。
+> **一句话**：玩家写大白话，平台生成带游戏风格的图。零基础玩家一句话，进画里。附完整活动方案包与版权预案。
 > **状态**：平台与方案包已完成，生成验收进行中
 
 ## 解决什么问题
@@ -36,7 +36,7 @@ P2-二创平台与方案/
 
 | 能力 | 说明 |
 |------|------|
-| 三模板 | 场景复刻 / 外观设计 / 剧情四格——玩家只写内容，风格骨架模板补齐 |
+| 三模板 | 场景复刻 / 外观设计 / 剧情四格，玩家只写内容，风格骨架模板补齐 |
 | 三引擎 | CogView-4（默认高清）/ CogView-3-flash（免费）/ Pollinations（兜底），Provider 注册表架构 |
 | 示例系统 | 每模板配一句话版 + 专业版，同一方向两种输入，点击即填 |
 | 版权闭环 | 生成自动带水印 + 投稿协议提示；水印+协议构成授权链 |
@@ -49,8 +49,8 @@ P2-二创平台与方案/
 
 ## 沉淀的 skill
 
-- [game-content-ops](../skills/game-content-ops/SKILL.md) —— 宣发工作流（来自 P1）
-- [ugc-campaign-kit](../skills/ugc-campaign-kit/SKILL.md) —— UGC 活动策划工具包（来自本 P2 方案包）
+- [game-content-ops](../skills/game-content-ops/SKILL.md)：宣发工作流（来自 P1）
+- [ugc-campaign-kit](../skills/ugc-campaign-kit/SKILL.md)：UGC 活动策划工具包（来自本 P2 方案包）
 
 ## 运行平台
 
