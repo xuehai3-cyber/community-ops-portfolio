@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天涯明月刀·世界 社区四维拆解报告 v1</title>
+<style>
+  :root{--bg:#f7f5f0;--panel:#fffdf9;--line:#e2dbc9;--ink:#1f2328;--muted:#5d6572;--accent:#a8402f;--accent2:#2f6f68;--gold:#c9a86a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.8}
+  .wrap{max-width:960px;margin:0 auto;padding:48px 28px 80px}
+  h1{font-family:"Songti SC","SimSun",serif;font-size:34px;line-height:1.35;margin:0 0 12px}
+  h2{font-family:"Songti SC","SimSun",serif;font-size:24px;margin:48px 0 16px;padding-left:12px;border-left:4px solid var(--accent)}
+  h3{font-size:17px;margin:24px 0 10px}
+  p{margin:10px 0}
+  .sub{color:var(--muted);font-size:14px}
+  .meta{color:var(--muted);font-size:13px;margin-bottom:28px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:16px 0;box-shadow:0 2px 10px rgba(60,50,35,.05)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .kpi b{display:block;font-size:26px;font-family:"Songti SC",serif}
+  .kpi span{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#f1ede4;font-size:13px}
+  .bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+  .bar .lab{width:88px;color:var(--muted);flex:none}
+  .bar .track{flex:1;display:block;background:#efece4;border-radius:999px;height:14px;overflow:hidden}
+  .bar .fill{display:block;height:100%;background:linear-gradient(90deg,#b34a35,#8a2b1f);border-radius:999px}
+  .bar .val{width:52px;text-align:right;color:var(--muted);flex:none}
+  .quote{border-left:3px solid var(--gold);background:#faf6ee;padding:10px 14px;margin:10px 0;font-size:14px;color:#4a4038;border-radius:0 8px 8px 0}
+  .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin-right:6px;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .note{background:#f6f1e8;border-left:3px solid var(--gold);padding:14px 18px;border-radius:0 8px 8px 0;font-size:13.5px;color:#5a4b3a;margin-top:20px}
+  ul{margin:8px 0;padding-left:20px}
+  li{margin:5px 0}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+  @media print{body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="sub">竞品社区拆解 · PROJECT 03</div>
+  <h1>天涯明月刀·世界（手游）社区四维拆解报告</h1>
+  <div class="meta">版本 v1 · 2026-12-11 · 数据窗口：官网文章 2020-08 ~ 2026-12-10；TapTap 高赞评论 4 条（2024-12 ~ 2025-01）</div>
+
+  <div class="kpis">
+    <div class="kpi"><b>433</b><span>官网公开文章</span></div>
+    <div class="kpi"><b>75</b><span>同人栏目文章</span></div>
+    <div class="kpi"><b>16</b><span>活动公告正文</span></div>
+    <div class="kpi"><b>4</b><span>TapTap 高赞评论</span></div>
+  </div>
+
+  <div class="note">方法：官网列表页锚定采集（避开搜索页反爬）+ 活动正文逐篇归类 + TapTap 评论人工编码。局限：每栏仅取最近约 120 篇；评论样本少，只作定性，不代表整体分布。</div>
+
+  <h2>一、栏目设置</h2>
+  <div class="card">
+    <div class="bar"><span class="lab">新闻</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">120 篇</span></div>
+    <div class="bar"><span class="lab">公告</span><span class="track"><span class="fill" style="width:99%"></span></span><span class="val">119 篇</span></div>
+    <div class="bar"><span class="lab">活动</span><span class="track"><span class="fill" style="width:99%"></span></span><span class="val">119 篇</span></div>
+    <div class="bar"><span class="lab">同人</span><span class="track"><span class="fill" style="width:63%"></span></span><span class="val">75 篇</span></div>
+    <p style="margin-top:14px">四个栏目并列，<b>同人单独成栏</b>——官方把玩家二创当成与公告同级的内容资产，而不是活动期临时专区。</p>
+  </div>
+
+  <h2>二、活动机制</h2>
+  <div class="card">
+    <h3>16 篇活动正文归类</h3>
+    <div class="bar"><span class="lab">签到/福利</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">7 篇</span></div>
+    <div class="bar"><span class="lab">抽奖/夺宝</span><span class="track"><span class="fill" style="width:86%"></span></span><span class="val">6 篇</span></div>
+    <div class="bar"><span class="lab">UGC 激励</span><span class="track"><span class="fill" style="width:71%"></span></span><span class="val">5 篇</span></div>
+    <div class="bar"><span class="lab">资料片</span><span class="track"><span class="fill" style="width:14%"></span></span><span class="val">1 篇</span></div>
+    <div class="bar"><span class="lab">外观</span><span class="track"><span class="fill" style="width:14%"></span></span><span class="val">1 篇</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>S6 赛季《灵枢》（5/8）</h3>
+      <ul>
+        <li>「灵枢绘世」自运转玩法：AI 居民入驻，玩家以「居民」身份经营双主城</li>
+        <li>周周有戏活动池：四川麻将、小镇疑云等轮换</li>
+        <li>下载即送外观/资源/抽奖券，主打「外观全部送」拉新</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>S7 赛季《逢君》（7/30）</h3>
+      <ul>
+        <li>新剧情《天下晏》+ 江南市集美术焕新</li>
+        <li>门派竞技「武傲群宗」、AI 队友副本</li>
+        <li>赛季侠令：四类玩法任选其二完成赛季目标</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>机制结论</b>
+    <ul>
+      <li><b>赛季 + 周更活动池</b>：固定节奏，降低运营决策成本，给玩家每周回来的理由。</li>
+      <li><b>身份激励前置</b>：史官、代言人、创作者——用官方身份换 UGC 产能，比抽奖券便宜且可持续。</li>
+      <li><b>AI 进主线</b>：AI 居民、AI 队友降低组队门槛，已是竞品常规配置。</li>
+    </ul>
+  </div>
+
+  <h2>三、UGC 生态</h2>
+  <div class="card">
+    <h3>官方侧</h3>
+    <ul>
+      <li>同人栏目 75 篇，长期存在；</li>
+      <li>活动栏 5 项创作者/帮派激励：史官招募、创作者征集计划、百万代言人生态激励、帮派风采大赛；</li>
+      <li>官方在 TapTap 评论区逐条回复，用「少侠/刀妹」黑话沟通，收集设备与区服信息。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>玩家侧（4 条高赞评论编码）</h3>
+    <table>
+      <tr><th>主题</th><th>负面</th><th>正面</th><th>代表原话</th></tr>
+      <tr><td>氪金 / 付费</td><td>3/4</td><td>0</td><td>「装备升级、心法养成、宝石镶嵌……哪一样不要氪金」</td></tr>
+      <tr><td>赛季制 / 日常</td><td>3/4</td><td>1</td><td>「玩法枯燥，像搬砖」「新版本资源获取更自由」</td></tr>
+      <tr><td>剧情 / 武侠味</td><td>2</td><td>1</td><td>「剧情没有灵魂」「早期代入感很强」</td></tr>
+      <tr><td>外观 / 画质</td><td>1</td><td>2</td><td>「市面上最好 MMO 手游画质」「联动敷衍」</td></tr>
+      <tr><td>社交</td><td>2</td><td>0</td><td>「不是社交，是孤独的在线单机」</td></tr>
+    </table>
+    <div class="quote">「天刀靠着这个江湖，确实也养出来了一批死忠，最是意难平。」——471 赞长评</div>
+  </div>
+  <p>结论：官方在生产侧把 UGC 做成了体系，但在口碑侧被<b>氪金与赛季负担</b>反噬。UGC 产能和玩家满意度不是同一件事。</p>
+
+  <h2>四、商业化节奏</h2>
+  <div class="card">
+    <ul>
+      <li><b>赛季节奏</b>：S6（5/8）→ S7（7/30），2-3 个月一季，资料片、外观、玩法捆绑。</li>
+      <li><b>付费面</b>：外观返场/限时、月灵石（白嫖外观路径）、外观抽奖券、赛季侠令；抽奖类固定概率公示。</li>
+      <li><b>拉新钩子</b>：TapTap 下载活动（实物礼品）、PC 与移动端账号互通、双端同期更新。</li>
+    </ul>
+  </div>
+
+  <h2>五、对完美世界的可迁移建议</h2>
+  <div class="card">
+    <ol>
+      <li><b>同人独立成栏</b>：玩家二创从活动页拎出来做一级栏目，长期展示。</li>
+      <li><b>身份激励代替纯抽奖</b>：史官/记录官/创作者身份 + 展示位，比抽奖券便宜且可持续。</li>
+      <li><b>赛季 + 周更活动池</b>：固定赛季目标（多类玩法任选）+ 每周轮换小活动，降低「像上班」负担。</li>
+      <li><b>AI 降低门槛</b>：AI 队友/AI 居民已进竞品主线，可作为差异化点。</li>
+      <li><b>客服进评论区</b>：用游戏黑话在 TapTap 逐条响应，低成本、高感知。</li>
+    </ol>
+  </div>
+
+  <h2>六、待补</h2>
+  <ul>
+    <li>TapTap 评论扩充到 50-100 条做情感分布（当前 4 条仅定性）</li>
+    <li>公众号推文样本 10 篇（人工补标题）</li>
+    <li>商业化金额无公开来源，报告只做节奏判断</li>
+  </ul>
+
+  <div class="meta" style="margin-top:40px;border-top:1px solid var(--line);padding-top:18px">
+    数据文件：官网文章清单.md / 官网文章.json / 栏目与节奏分析.md / 活动机制分析.md / TapTap评论摘录.md / 活动公告正文/ · 截图：screenshots/
+  </div>
+</div>
+</body>
+</html>
