@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-诛仙2 · AI 二创平台 MVP（求职练习项目 P2）
+诛仙2 · AI 二创工坊
 玩家写大白话 → 平台拼装提示词 → 生图 API → 带水印结果
 分工：接口可插拔（CogView 主力，Pollinations 免费兜底）
 水印与投稿协议是版权闭环的一部分（demo 水印，生产环境接官方水印服务）
@@ -160,7 +160,7 @@ st.markdown("""
 
 st.markdown("""
 <div class="hero">
-  <h1>🧚 诛仙2 · AI 二创工坊 <span style="font-size:.85rem;color:#a08a7a">演示版</span></h1>
+  <h1>🧚 诛仙2 · AI 二创工坊</h1>
   <div class="slogan">一句话，进画里。</div>
   <p>不会写提示词？没关系——写大白话就行，工坊自动补齐专业画法。生成图均带演示水印，投稿即视为同意活动条款。</p>
 </div>
@@ -209,7 +209,7 @@ with st.sidebar:
     for f in sorted(SUCAI.glob("*.jpg"))[:4]:
         st.image(str(f), use_container_width=True)
     st.divider()
-    st.caption("🔒 演示版说明\n\n生成内容仅供学习展示，不冒充官方活动产出。")
+    st.caption("🔒 使用说明\n\n生成内容仅供学习展示，不冒充官方活动产出。")
 
 # ---------------- 生成逻辑 ----------------
 if go:
@@ -233,5 +233,5 @@ if go:
     st.download_button("⬇️ 保存我的作品", data=open(fname, "rb").read(),
                        file_name=fname.name, mime="image/png")
 
-st.markdown('<div class="footnote">诛仙2 AI二创工坊 · 求职练习项目 · 原始公告与数值来自公开渠道 · 示例奖品与条款均为演示设置</div>',
+st.markdown('<div class="footnote">诛仙2 AI二创工坊 · 原始公告与数值来自公开渠道 · 示例奖品与条款均为演示设置</div>',
             unsafe_allow_html=True)

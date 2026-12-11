@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P2 · AI 二创平台 MVP + 活动方案包</title>
+<title>P2 · AI 二创平台与活动方案</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,7 +18,7 @@
   <div class="wrap">
     <a class="backlink" href="index.html">← 返回全部项目</a>
     <div class="kicker">PROJECT 02 · AIGC COMMUNITY</div>
-    <h1>AI 二创平台 MVP + 活动方案包</h1>
+    <h1>AI 二创平台与活动方案</h1>
     <p class="sub">玩家写大白话，平台生成带游戏风格的图。附完整活动方案、奖励梯度、评选机制、版权与审核预案。</p>
     <div class="tags"><span>AIGC</span><span>活动策划</span><span>版权合规</span></div>
     <div class="detail-meta"><span>对应职责：<b>引导玩家使用 AI 工具参与二创</b></span><span>状态：<b style="color:#c98a2e">进行中</b></span></div>
@@ -33,7 +33,7 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><h2>要解决的三个真问题</h2><p>这就是面试叙事核心：为什么官方要自建平台</p></div>
+    <div class="sec-head"><h2>要解决的三个真问题</h2><p>为什么官方要自建平台</p></div>
     <div class="evid">
       <article>
         <div class="no">PAIN 01</div>
@@ -43,7 +43,7 @@
       <article>
         <div class="no">PAIN 02</div>
         <h4>风格</h4>
-        <p>玩家自己拿即梦乱生成，内容和游戏风格脱节。平台的答案：官方美术图做参考锚，模板固定风格骨架。</p>
+        <p>玩家自行生成的内容和游戏风格脱节。平台的答案：官方美术图做参考锚，模板固定风格骨架。</p>
       </article>
       <article>
         <div class="no">PAIN 03</div>
@@ -56,7 +56,7 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><h2>平台已跑通</h2><p>本地可演示，截图为实际界面</p></div>
+    <div class="sec-head"><h2>平台已跑通</h2><p>截图为实际运行界面</p></div>
     <div class="shot" style="max-width:860px">
       <img src="assets/P2-平台界面.png" alt="平台界面">
       <div><b>AI 二创工坊（Streamlit）</b><span>一句话进画里 · 示例即点即填 · 生成自动带水印</span></div>
@@ -66,11 +66,11 @@
         <h3>已完成</h3>
         <p class="hint">平台骨架与生图管线</p>
         <ul class="checks">
-          <li><b>平台 MVP</b>：大输入框 + 三个模板 + 双引擎（CogView 主力 / Pollinations 兜底）</li>
+          <li><b>平台骨架</b>：大输入框 + 三个模板 + 双引擎（CogView 主力 / Pollinations 兜底）</li>
           <li><b>示例系统</b>：每个模板配一句话版 + 专业版，同一方向两种输入</li>
           <li><b>素材库</b>：7 张官方美术图（官网公开素材）做风格参考锚</li>
           <li><b>管线验证</b>：CogView 真跑通过，7.6 秒/张，自带 AI 生成水印</li>
-          <li><b>版权闭环</b>：站内生成自动加演示水印 + 条款提示</li>
+          <li><b>版权闭环</b>：站内生成自动加水印 + 条款提示</li>
         </ul>
       </div>
       <div class="panel">
@@ -89,7 +89,24 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><h2>验收标准</h2><p>对照执行手册</p></div>
+    <div class="sec-head"><h2>运行这个平台</h2><p>三步本地启动</p></div>
+    <div class="plan">
+      <h3>环境要求</h3>
+      <ul><li>Python 3.10+</li><li>生图 API Key（智谱 CogView）；使用免费引擎 Pollinations 则无需 Key</li></ul>
+    </div>
+    <div class="plan">
+      <h3>启动命令</h3>
+      <div class="code">git clone https://github.com/xuehai3-cyber/community-ops-portfolio.git</div>
+      <div class="code">pip install -r "P2-二创平台与方案/platform/requirements.txt"</div>
+      <div class="code">streamlit run "P2-二创平台与方案/platform/app.py"</div>
+      <p style="color:var(--muted);font-size:13px;margin:12px 0 0">启动后浏览器自动打开工作台；Key 配置说明见仓库 platform 目录内 README。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><h2>验收标准</h2><p>发布前逐项过</p></div>
     <table class="iter">
       <tr><th>标准</th><th>怎么验</th></tr>
       <tr><td>零基础可用</td><td>不看说明的玩家能独立走完一次生成</td></tr>
