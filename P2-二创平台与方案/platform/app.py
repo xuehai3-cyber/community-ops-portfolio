@@ -35,13 +35,6 @@ def load_key():
 ZHIPU_KEY = load_key()
 COGVIEW_URL = "https://open.bigmodel.cn/api/paas/v4/images/generations"
 
-# 引擎清单：label → (模型, 计费说明)
-ENGINES = {
-    "CogView-4（高清·默认）": ("cogview-4", "按张计费（几分钱级），质量对齐概念美术"),
-    "CogView-3-flash（免费档）": ("cogview-3-flash", "免费，质量有限，仅做管线对比"),
-    "Pollinations（免费兜底）": (None, "完全免费，无需 Key，速度不稳"),
-}
-
 TEMPLATES = {
     "场景复刻": "仙侠游戏场景概念图，{input}，青山云海与古风建筑相映，晨昏柔和光线，体积光穿过云层，画面干净无文字，高细节，官方概念美术风格，构图完整，4k画质",
     "外观设计": "仙侠游戏时装外观设计图，{input}，飘逸布料与精致刺绣细节，全身立绘展示，纯色背景，官方美术风格，正面视角，高清细节，画面干净无文字",
@@ -66,8 +59,12 @@ EXAMPLES = {
     ],
 }
 
-# ---------------- 生图接口（可插拔） ----------------
-def gen_cogview(prompt: str, model: str, size: str = "1024x1024") -> bytes:
+# ---------------- 生图 Provider 层 ----------------
+# 统一约定：每个 Provider 实现同签名适配函数 f(prompt, size) -> bytes（图片二进制）
+# 鉴权、请求格式、返回格式（url/b64）差异全部封在适配函数内部
+# 新增模型三步：实现适配函数 → 注册进 PROVIDERS → 在 ENGINES 加界面项；换默认模型改 ENGINES 首项
+
+def _gen_cogview(prompt: str, size: str, model: str) -> bytes:
     body = json.dumps({"model": model, "prompt": prompt[:1000], "size": size}).encode("utf-8")
     req = urllib.request.Request(COGVIEW_URL, data=body, headers={
         "Content-Type": "application/json",
@@ -78,34 +75,32 @@ def gen_cogview(prompt: str, model: str, size: str = "1024x1024") -> bytes:
     with urllib.request.urlopen(data["data"][0]["url"], timeout=120) as r:
         return r.read()
 
-def gen_pollinations(prompt: str) -> bytes:
+def _gen_pollinations(prompt: str, size: str) -> bytes:
     url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt[:600])
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=180) as r:
         return r.read()
 
-def generate(prompt: str, engine_label: str):
-    model, _ = ENGINES[engine_label]
-    if model:
-        if not ZHIPU_KEY:
-            raise RuntimeError("未找到智谱 Key：设环境变量 ZHIPU_API_KEY，或切到免费引擎")
-        return gen_cogview(prompt, model), model
-    return gen_pollinations(prompt), "pollinations"
+PROVIDERS = {
+    "cogview-4": lambda p, s: _gen_cogview(p, s, model="cogview-4"),
+    "cogview-3-flash": lambda p, s: _gen_cogview(p, s, model="cogview-3-flash"),
+    "pollinations": _gen_pollinations,
+    # 接入 GPT-Image-2 示例：实现 _gen_gptimage(prompt, size)（OpenAI images 协议，b64 解码）
+    # 并在此注册 "gpt-image-2": _gen_gptimage，再在 ENGINES 加界面项即可；见 platform/README「接入新模型」
+    # "gpt-image-2": _gen_gptimage,
+}
 
-def add_watermark(img_bytes: bytes) -> Image.Image:
-    img = Image.open(io.BytesIO(img_bytes)).convert("RGB")
-    d = ImageDraw.Draw(img)
-    w, h = img.size
-    text = "AI二创演示 · 示例水印"
-    font = None
-    try:
-        from PIL import ImageFont
-        font = ImageFont.truetype("C:/Windows/Fonts/msyh.ttc", max(18, w // 30))
-    except Exception:
-        pass
-    d.text((w - 24 - d.textlength(text, font=font), h - 40 - 12), text,
-           fill=(255, 255, 255), font=font, stroke_width=2, stroke_fill=(0, 0, 0, 160))
-    return img
+ENGINES = {  # 界面可见引擎：label → (provider_id, 计费说明)
+    "CogView-4（高清·默认）": ("cogview-4", "按张计费（几分钱级），质量对齐概念美术"),
+    "CogView-3-flash（免费档）": ("cogview-3-flash", "免费，质量有限，仅做管线对比"),
+    "Pollinations（免费兜底）": ("pollinations", "完全免费，无需 Key，速度不稳"),
+}
+
+def generate(prompt: str, engine_label: str, size: str):
+    pid, _ = ENGINES[engine_label]
+    if pid.startswith("cogview") and not ZHIPU_KEY:
+        raise RuntimeError("未找到智谱 Key：设环境变量 ZHIPU_API_KEY，或切到免费引擎")
+    return PROVIDERS[pid](prompt, size), pid
 
 # ---------------- 页面 ----------------
 st.set_page_config(page_title="诛仙2 · AI二创工坊", page_icon="🧚", layout="wide")
@@ -200,16 +195,30 @@ with right:
         st.button(ex["label"], key=ex["label"], use_container_width=True,
                   on_click=fill_input, args=(ex["text"],))
 
+with st.sidebar:
+    st.header("⚙️ 画室设置")
+    engine_label = st.radio("生图引擎", list(ENGINES.keys()),
+                            index=0, label_visibility="collapsed",
+                            help="CogView-4 为默认高清档；免费档用于对比与兜底")
+    st.caption(ENGINES[engine_label][1])
+    size = st.select_slider("画布尺寸", ["1024x1024", "1024x1536", "1536x1024"], value="1024x1024")
+    st.divider()
+    st.subheader("🖼 官方美术参考")
+    st.caption("平台用这组图锚定风格——你不用管，画就完了")
+    for f in sorted(SUCAI.glob("*.jpg"))[:4]:
+        st.image(str(f), use_container_width=True)
+    st.divider()
+    st.caption("🔒 使用说明\n\n生成内容仅供学习展示，不冒充官方活动产出。")
+
 # ---------------- 生成 ----------------
 if go:
     prompt = TEMPLATES[mode].format(input=st.session_state["user_input_box"].strip())
-    engine_label = st.session_state.get("engine_choice", list(ENGINES.keys())[0])
     with st.expander("平台替你补齐的专业画法（自动拼装，玩家无感）", expanded=False):
         st.write(prompt)
     t0 = time.time()
     with st.spinner("画师落笔中…"):
         try:
-            raw, model_used = generate(prompt, engine_label)
+            raw, model_used = generate(prompt, engine_label, size)
         except Exception as e:
             st.error(f"生成失败：{e}")
             st.info("可切换引擎重试；失败已进问题台账。")
@@ -242,58 +251,5 @@ else:
     </div>
     """, unsafe_allow_html=True)
 
-# ---------------- 平台是怎么工作的 ----------------
-st.markdown('<div class="sec-title">⚙️ 平台是怎么工作的</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-sub">玩家只看到输入框；下面是平台替玩家做的事</div>', unsafe_allow_html=True)
-w1, w2, w3 = st.columns(3)
-with w1:
-    st.markdown("#### ① 写大白话")
-    st.markdown("玩家不接触提示词工程。平台用三个模板（场景/外观/四格）承接输入，零基础也能出结构完整的图。")
-with w2:
-    st.markdown("#### ② 拼装专业画法")
-    st.markdown("模板把官方美术的风格要素（构图、光线、质感）拼进提示词——这就是「参考锚」的文本层实现，保证产出不跑偏。")
-with w3:
-    st.markdown("#### ③ 生成与闭环")
-    st.markdown("请求发给生图引擎，返回自动加演示水印、存入作品墙。水印+投稿协议构成授权链，精选后进展示区。")
-
-# ---------------- 生产边界 ----------------
-st.markdown('<div class="sec-title">📐 当前版本与生产版本的边界</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-sub">诚实标注现状；生产化不是推翻重来，而是替换工程壳</div>', unsafe_allow_html=True)
-tb1, tb2 = st.columns(2)
-with tb1:
-    st.markdown("**当前版本（演示环境）**")
-    st.markdown("""
-    - 单机运行，验证业务流程
-    - 生图同步返回，一次一张
-    - 引擎：CogView-4（默认）/ 免费档可切换
-    - 水印为文字演示水印
-    """)
-with tb2:
-    st.markdown("**生产版本（架构清单）**")
-    st.markdown("""
-    - 前端静态页 + CDN；生成请求进**异步队列**，玩家看到排队位次（排队即活动体验）
-    - GPU 推理服务横向扩容；活动玩家按周期分摊 + 限流
-    - 官方水印服务 + 账号体系 + 内容审核（机审+人审）
-    - 模型费用按张预估进活动预算
-    """)
-st.caption("业务逻辑层（模板拼装 / 参考锚 / 水印闭环 / 活动方案）在生产环境中直接复用，替换的只是工程壳。")
-
 st.markdown('<div class="footnote">诛仙2 AI二创工坊 · 原始公告与数值来自公开渠道 · 示例奖品与条款均为演示设置</div>',
             unsafe_allow_html=True)
-
-# ---------------- 侧栏 ----------------
-with st.sidebar:
-    st.header("⚙️ 画室设置")
-    engine_label = st.radio("生图引擎", list(ENGINES.keys()),
-                            index=0, label_visibility="collapsed",
-                            help="CogView-4 为默认高清档；免费档用于对比与兜底")
-    st.session_state["engine_choice"] = engine_label
-    st.caption(ENGINES[engine_label][1])
-    size = st.select_slider("画布尺寸", ["1024x1024", "1024x1536", "1536x1024"], value="1024x1024")
-    st.divider()
-    st.subheader("🖼 官方美术参考")
-    st.caption("平台用这组图锚定风格——你不用管，画就完了")
-    for f in sorted(SUCAI.glob("*.jpg"))[:4]:
-        st.image(str(f), use_container_width=True)
-    st.divider()
-    st.caption("🔒 使用说明\n\n生成内容仅供学习展示，不冒充官方活动产出。")
