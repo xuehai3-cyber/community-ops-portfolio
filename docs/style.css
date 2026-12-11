@@ -14,7 +14,7 @@
   --line-gold:linear-gradient(90deg,transparent,#c9a86a 30%,#c9a86a 70%,transparent);
   --ink:#1f2328;
   --ink-soft:#3d4450;
-  --muted:#6f7683;
+  --muted:#5d6572;
   --accent:#a8402f;
   --accent-deep:#7e2b1d;
   --accent2:#2f6f68;
@@ -72,7 +72,7 @@ h1{
 h1 em{font-style:normal;color:var(--accent);
   -webkit-text-fill-color:var(--accent);
   background:none;position:relative}
-.sub{font-size:17px;color:#4c5562;max-width:780px;margin:0 0 26px}
+.sub{font-size:17px;color:#3f4750;max-width:780px;margin:0 0 26px}
 .tags span{display:inline-block;font-size:12.5px;color:var(--ink-soft);
   background:var(--glass);backdrop-filter:blur(8px);
   border:1px solid var(--line);padding:4px 13px;border-radius:999px;margin:0 8px 8px 0;
@@ -86,6 +86,17 @@ h1 em{font-style:normal;color:var(--accent);
 .btn.ghost{border:1px solid var(--line);color:var(--ink);
   background:var(--glass);backdrop-filter:blur(8px)}
 .btn.ghost:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+
+/* ---------- Hero 数据条 ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:52px;
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.stat{background:var(--glass);backdrop-filter:blur(12px);padding:22px;position:relative}
+.stat:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--line-gold);opacity:.55}
+.stat b{display:block;font-family:var(--serif);font-size:26px;color:var(--ink);line-height:1.3;
+  background:linear-gradient(120deg,#23201a,#6b4a35);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat span{font-size:12.5px;color:var(--muted);line-height:1.6}
 
 /* ---------- JD 覆盖条 ---------- */
 .jd{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:56px;
@@ -281,3 +292,43 @@ table.iter td:first-child{white-space:nowrap;font-weight:700;color:var(--accent)
   .skill-grid,.shots,.evid{grid-template-columns:1fr}
   .shot img{height:260px}
 }
+
+/* ============ 设计规范 v2 合规 ============ */
+/* B3 可见焦点 */
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible,label:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+/* I5 玻璃拟态纯色降级 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .proj,.panel,.skill,.shot,.evid article,.plan,table.iter,.jd div,.kpis div{
+    background:#fffdf9}
+  nav{background:#f7f5f0}
+}
+/* T6 渐变文字纯色降级 */
+@supports not (-webkit-background-clip: text){
+  h1,h2,.pnum b,.kpis b,.detail-hero h1,.sec-title{
+    background:none;-webkit-text-fill-color:#23201a;color:#23201a}
+}
+/* I4 动效偏好 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+/* R2 汉堡菜单：默认隐藏，窄屏显示 */
+.burger{display:none;user-select:none}
+input#navToggle{display:none}
+.nav-menu{display:none}
+@media (max-width:900px){
+  .burger{display:block;font-size:22px;line-height:1;padding:6px 10px;cursor:pointer;
+    border:1px solid var(--line);border-radius:8px;background:#fffdf9;color:var(--ink)}
+  input#navToggle:checked ~ .nav-menu{display:flex;flex-direction:column;gap:4px;
+    position:absolute;left:0;right:0;top:62px;background:#fbf9f4;
+    border-bottom:1px solid var(--line);padding:14px 28px;box-shadow:var(--shadow-md)}
+  .nav-menu .navlink{display:block;margin:0;padding:9px 0}
+}
+/* I1/I2 图片基线 */
+img{max-width:100%}
+/* lightbox */
+.lightbox{position:fixed;inset:0;z-index:99;background:rgba(20,17,13,.82);
+  display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:32px}
+.lightbox.on{display:flex}
+.lightbox img{max-width:94vw;max-height:92vh;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.lightbox figcaption{position:fixed;bottom:20px;left:0;right:0;text-align:center;color:#e8e2d8;font-size:14px}

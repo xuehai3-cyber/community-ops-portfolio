@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>P1 · 版本宣发四件套</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%23a8402f%27/%3E%3Ctext x=%2750%27 y=%2770%27 font-size=%2754%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E游%3C/text%3E%3C/svg%3E">
+<meta name="description" content="P1 版本宣发四件套：输入版本公告，输出公众号长文、微博公告与抽奖、玩家访谈问卷、二创征集文案">
+<meta property="og:title" content="P1 · 版本宣发四件套">
+<meta property="og:description" content="P1 版本宣发四件套：输入版本公告，输出公众号长文、微博公告与抽奖、玩家访谈问卷、二创征集文案">
+<meta property="og:image" content="https://xuehai3-cyber.github.io/community-ops-portfolio/assets/og-cover.png">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,7 +22,12 @@
       <a class="navlink" href="#work">交付物</a>
       <a class="navlink" href="#evidence">过程证据</a>
       <a class="navlink" href="https://github.com/xuehai3-cyber/community-ops-portfolio" target="_blank" rel="noopener">GitHub ↗</a>
+    <input type="checkbox" id="navToggle" hidden>
+    <label for="navToggle" class="burger" aria-label="菜单">☰</label>
+    <div class="nav-menu">
+      <a class="navlink" href="#skill">工作流</a>       <a class="navlink" href="#work">交付物</a>       <a class="navlink" href="#evidence">过程证据</a>       <a class="navlink" href="https://github.com/xuehai3-cyber/community-ops-portfolio" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
+  </div>
   </div>
 </nav>
 
@@ -33,10 +44,10 @@
       <span>状态：<b style="color:var(--accent)">已完成</b></span>
     </div>
     <div class="kpis">
-      <div><b>4 类</b><span>渠道交付物</span></div>
+      <div><b>4 件</b><span>定稿交付物，v1→v2 全保留</span></div>
       <div><b>6 段</b><span>工作流</span></div>
       <div><b>8 项</b><span>合规审核清单</span></div>
-      <div><b>15 处</b><span>双渠道逐行差异</span></div>
+      <div><b>5 轮</b><span>版本迭代，改动逐条标注</span></div>
     </div>
   </div>
 </div>
@@ -84,23 +95,36 @@
     </div>
     <div class="shots">
       <div class="shot">
-        <img src="assets/P1-定稿-版本爆料长文.png" alt="版本爆料长文">
+        <img loading="lazy" src="assets/P1-定稿-版本爆料长文.png" alt="版本爆料长文">
         <div><b>版本爆料长文</b><span>公众号 · 分块 + 行动指引</span></div>
       </div>
       <div class="shot">
-        <img src="assets/P1-定稿-官方推文.png" alt="官方推文">
+        <img loading="lazy" src="assets/P1-定稿-官方推文.png" alt="官方推文">
         <div><b>官方推文</b><span>微博公告长文 + 抽奖微博</span></div>
       </div>
       <div class="shot">
-        <img src="assets/P1-定稿-玩家访谈提纲.png" alt="玩家访谈提纲">
+        <img loading="lazy" src="assets/P1-定稿-玩家访谈提纲.png" alt="玩家访谈提纲">
         <div><b>玩家访谈提纲</b><span>预热期 + 体验后，两组五题</span></div>
       </div>
       <div class="shot">
-        <img src="assets/P1-定稿-二创征集活动文案.png" alt="二创征集文案">
+        <img loading="lazy" src="assets/P1-定稿-二创征集活动文案.png" alt="二创征集文案">
         <div><b>二创征集活动文案</b><span>主题 / 规则 / 奖励 / 版权</span></div>
       </div>
     </div>
-    <p style="color:var(--muted);font-size:13px;margin-top:18px">完整迭代与官方对照分析见 <a href="https://github.com/xuehai3-cyber/community-ops-portfolio/tree/main/P1-%E5%AE%A3%E5%8F%91%E7%94%9F%E4%BA%A7%E7%BA%BF" target="_blank" rel="noopener" style="color:var(--accent2)">仓库 P1 目录 ↗</a></p>
+    <p style="color:var(--muted);font-size:13px;margin-top:18px">点击任意截图查看大图 · 完整迭代与官方对照分析见 <a href="https://github.com/xuehai3-cyber/community-ops-portfolio/tree/main/P1-%E5%AE%A3%E5%8F%91%E7%94%9F%E4%BA%A7%E7%BA%BF" target="_blank" rel="noopener" style="color:var(--accent2)">仓库 P1 目录 ↗</a></p>
+    <div class="lightbox" id="lb" onclick="this.classList.remove('on')">
+      <figure><img id="lbImg" src="" alt=""><figcaption id="lbCap"></figcaption></figure>
+    </div>
+    <script>
+    document.querySelectorAll('.shot img').forEach(img => {
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', () => {
+        document.getElementById('lbImg').src = img.src;
+        document.getElementById('lbCap').textContent = img.closest('.shot').querySelector('b').textContent;
+        document.getElementById('lb').classList.add('on');
+      });
+    });
+    </script>
   </div>
 </section>
 
@@ -119,15 +143,15 @@
       </article>
       <article>
         <div class="no">CASE 02</div>
-        <h4>微博不是一条，是两条</h4>
-        <p>初稿按单条短文案写，被验收打回：行业打法是「公告长文 + 抽奖微博」两条，职责不同、语气不同。重写后补了渠道规范。</p>
-        <em>渠道规范是拆同品类样本得出的</em>
+        <h4>渠道分工，先看官方怎么做</h4>
+        <p>同一期公告在官网与公众号发布，写法不同：官网是纯正文加发布日期，公众号把卖点放进标题、头尾带导流。宣发产出按这个分工走，而不是一份文案四处粘贴。</p>
+        <em>渠道规范从观察官方行为得出</em>
       </article>
       <article>
         <div class="no">CASE 03</div>
-        <h4>双渠道一致性是算出来的</h4>
-        <p>官网版与公众号版逐行 diff 出 15 处差异：2 处实质措辞不同、道具名间隔点不统一、标点规范不一致。据此把术语表写进工作流。</p>
-        <em>15 处差异，不是目测的</em>
+        <h4>生图引擎按成本分层</h4>
+        <p>默认引擎用按张计费的高清档，免费档仅用于管线对比与降级分流。生图成本按参与人数折算成预算数字，提前交给决策方。</p>
+        <em>运营方案里先有成本，再有玩法</em>
       </article>
     </div>
   </div>
