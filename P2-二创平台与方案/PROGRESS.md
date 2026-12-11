@@ -22,3 +22,12 @@
 - 沉淀 skill：`~/.claude/skills/ugc-campaign-kit/`（UGC 活动策划工具包：方案四件+铁律+收尾检查），副本入仓库 skills/
 - P2 README 落盘；docs 页面同步：P2 卡片加 SKILL 徽章、引擎数 3、技能矩阵 ugc-campaign-kit 转已完成、p2 页加方案包展示区
 - 分工提醒：批量跑图（CogView-4）与验收是用户的活，平台已在 localhost:8501 运行
+
+## 2026-12-11 · 在线工坊上线（访客可玩）
+
+- 用户要求：面试不可能带电脑，作品集里要能点一下跳转到出图平台
+- 方案：docs/workshop.html 内嵌纯前端工坊页——调 Pollinations 免费引擎（GET URL 直返图，无需 Key、无需后端、无需部署），与作品集同设计系统；模板拼装逻辑与 app.py 一致
+- 实测：playwright 全流程跑通，6 秒出图，作品墙正常
+- 入口：主页 P2 卡片「🧚 在线体验」+ p2 详情页主按钮
+- 双轨说明：在线体验=免费引擎（访客可玩）；完整版=CogView-4 引擎+作品墙+水印闭环（源码公开，本地或私有部署运行）
+- 部署清单（Streamlit Cloud，可选加强项）：share.streamlit.io 用 GitHub 授权 → 选仓库 main → 主文件 P2-二创平台与方案/platform/app.py → Secrets 配 ZHIPU_API_KEY

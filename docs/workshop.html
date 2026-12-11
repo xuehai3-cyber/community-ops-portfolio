@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 二创工坊 · 在线体验</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .stage{background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);
+         border-radius:14px;padding:28px;box-shadow:var(--shadow-md)}
+  .tpl-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .tpl{font-size:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);
+       background:#fffdf9;cursor:pointer;color:var(--ink-soft);transition:all .18s}
+  .tpl.on{border-color:var(--accent);color:var(--accent);background:rgba(168,64,47,.06);font-weight:600}
+  .ex-row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+  .ex{font-size:13px;padding:7px 14px;border-radius:999px;border:1px dashed var(--line);
+      background:#fffdf9;cursor:pointer;color:var(--muted);transition:all .18s}
+  .ex:hover{border-color:var(--gold);color:var(--ink)}
+  textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;
+      padding:14px 16px;font-size:15px;font-family:var(--sans);color:var(--ink);
+      background:#fffdf9;resize:vertical;line-height:1.7}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  .gen{display:block;width:100%;margin-top:16px;padding:14px;font-size:16px;font-weight:600;
+      color:#fff;border:none;border-radius:10px;cursor:pointer;
+      background:linear-gradient(135deg,#b34a35,#8a2b1f);
+      box-shadow:0 6px 18px rgba(168,64,47,.28),inset 0 1px 0 rgba(255,255,255,.25);
+      transition:all .2s}
+  .gen:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(168,64,47,.36)}
+  .gen:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .canvas-box{margin-top:24px;border:1px dashed var(--line);border-radius:14px;min-height:420px;
+      display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fbf9f4;
+      position:relative}
+  .canvas-box img{max-width:100%;max-height:640px;display:block}
+  .wait{text-align:center;color:#a9a196;padding:60px 24px}
+  .wait .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);
+      margin:0 5px;animation:blink 1.2s infinite}
+  .wait .dot:nth-child(2){animation-delay:.2s}.wait .dot:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .wait b{display:block;font-size:16px;color:#7a6a5a;margin-bottom:8px}
+  .meta-line{font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center}
+  .hist{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .hist img{width:100%;border-radius:10px;border:1px solid var(--line);display:block;cursor:zoom-in}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <div class="brand"><a href="index.html" style="text-decoration:none">GAME CONTENT OPS · <b>作品集</b></a></div>
+    <div><a class="navlink" href="p2.html">← 返回项目页</a><a class="navlink" href="https://github.com/xuehai3-cyber/community-ops-portfolio" target="_blank" rel="noopener">GitHub ↗</a></div>
+  </div>
+</nav>
+
+<div class="detail-hero" style="padding-bottom:40px">
+  <div class="wrap">
+    <a class="backlink" href="p2.html">← 返回项目页</a>
+    <div class="kicker">AI WORKSHOP · LIVE DEMO</div>
+    <h1 style="font-size:clamp(28px,3.6vw,42px)">AI 二创工坊 · 在线体验</h1>
+    <p class="sub">选模板 → 写大白话 → 生成。在线演示使用免费引擎，无需登录；生成需十几秒到一分钟。</p>
+  </div>
+</div>
+
+<section style="padding:44px 0">
+  <div class="wrap">
+    <div class="stage">
+      <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:12px">1 · 选模板</div>
+      <div class="tpl-row" id="tplRow"></div>
+      <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px">2 · 写大白话</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px">想画什么就写什么，一两句就够；越具体（颜色、时间、情绪），图越准</div>
+      <textarea id="userInput" placeholder="例：我想看青云山最美的一次日出"></textarea>
+      <div style="font-size:13px;color:var(--muted);margin-top:14px;margin-bottom:4px">没灵感？点一个（同一幅画：一句话就能跑，写细了更准）</div>
+      <div class="ex-row" id="exRow"></div>
+      <button class="gen" id="goBtn" onclick="run()">🪄 生成</button>
+      <div class="canvas-box" id="stage">
+        <div class="wait" id="idleBox">
+          <b>画布空着，等你的第一句话</b>
+          写大白话、点生成，作品出现在这里。
+        </div>
+        <img id="resultImg" style="display:none" alt="生成结果">
+        <div class="wait" id="loadBox" style="display:none">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <b>画师落笔中…</b>
+          免费引擎排队中，十几秒到一分钟，请稍候
+        </div>
+      </div>
+      <div class="meta-line" id="metaLine"></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:22px;margin-bottom:8px">本次会话的作品（点击可放大回看）</div>
+      <div class="hist" id="hist"></div>
+    </div>
+
+    <div class="note" style="margin-top:30px">
+      在线演示运行在免费引擎上，出图为效果示意；工坊完整版（CogView-4 高清引擎、作品墙、水印闭环、活动方案包）见
+      <a href="p2.html" style="color:var(--accent)">项目详情页</a>。
+      生成内容仅供学习展示，不代表任何官方活动。
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><a href="p2.html">← 项目详情</a> · <a href="index.html">全部项目</a></p>
+  </div>
+</footer>
+
+<script>
+const TEMPLATES = {
+  "场景复刻": "仙侠游戏场景概念图，{q}，青山云海与古风建筑相映，晨昏柔和光线，体积光穿过云层，画面干净无文字，高细节，官方概念美术风格，构图完整，4k画质",
+  "外观设计": "仙侠游戏时装外观设计图，{q}，飘逸布料与精致刺绣细节，全身立绘展示，纯色背景，官方美术风格，正面视角，高清细节，画面干净无文字",
+  "剧情四格": "四格漫画，仙侠题材，{q}，水墨淡彩风格，每格构图清晰，人物表情生动，格子之间用细线分隔，整体在一页内，画面干净无文字",
+};
+const EXAMPLES = {
+  "场景复刻": ["我想看青云山最美的一次日出", "雪后初晴的草庙村，炊烟和山雾混在一起", "晨曦初照的主峰之巅，古朴道观立于悬崖边缘，云海翻涌，中景留白突出道观的孤高感"],
+  "外观设计": ["一件红白配色的女仙侠时装，要又仙又飒", "冷色调的男性法师长袍，袖口带流苏", "红白撞色女时装，交领短打宽袖，多层纱裙曳地，金纹云锦腰带，朱雀羽纹袖口，拖尾披帛"],
+  "剧情四格": ["小凡入门的四格小故事", "师父严厉教徒弟，徒弟偷懒被抓包的四格", "四格：少年仰望山门→师父递木剑→深夜练剑汗水滴落→晨光里剑穗闪光少年微笑"],
+};
+let curTpl = "场景复刻";
+const tplRow = document.getElementById('tplRow');
+Object.keys(TEMPLATES).forEach(k => {
+  const b = document.createElement('button');
+  b.className = 'tpl' + (k === curTpl ? ' on' : '');
+  b.textContent = k;
+  b.onclick = () => { curTpl = k;
+    [...tplRow.children].forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); renderExamples(); };
+  tplRow.appendChild(b);
+});
+const exRow = document.getElementById('exRow');
+function renderExamples(){
+  exRow.innerHTML = '';
+  EXAMPLES[curTpl].forEach(x => {
+    const b = document.createElement('button');
+    b.className = 'ex';
+    b.textContent = x.length > 26 ? x.slice(0, 26) + '…' : x;
+    b.title = x;
+    b.onclick = () => { document.getElementById('userInput').value = x; };
+    exRow.appendChild(b);
+  });
+}
+function renderTplOn(){ [...tplRow.children].forEach(x => x.classList.toggle('on', x.textContent === curTpl)); }
+renderExamples(); renderTplOn();
+
+const $ = id => document.getElementById(id);
+function show(id){ ['idleBox','loadBox'].forEach(x => $(x).style.display = 'none');
+  $('resultImg').style.display = id ? 'block' : 'none';
+  if (id) $(id).style.display = 'block'; }
+
+async function run(){
+  const q = $('userInput').value.trim();
+  if (!q) { $('userInput').focus(); return; }
+  const btn = $('goBtn');
+  btn.disabled = true; btn.textContent = '画师落笔中…';
+  show('loadBox');
+  const prompt = TEMPLATES[curTpl].replace('{q}', q);
+  const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) +
+              '?width=1024&height=1024&nologo=true&seed=' + Math.floor(Math.random()*999999);
+  const img = $('resultImg');
+  const t0 = Date.now();
+  const done = () => {
+    const sec = Math.round((Date.now() - t0) / 1000);
+    show(null); img.style.display = 'block';
+    $('metaLine').textContent = `完成，用时 ${sec} 秒 · 引擎 pollinations（免费档） · 右键图片可保存`;
+    btn.disabled = false; btn.textContent = '🪄 再来一张';
+    const h = document.createElement('img');
+    h.src = img.src; h.title = q;
+    h.onclick = () => window.open(img.src, '_blank');
+    $('hist').prepend(h);
+  };
+  img.onload = done;
+  img.onerror = () => {
+    show('idleBox');
+    $('metaLine').textContent = '生成失败：免费引擎繁忙，稍后再试一次';
+    btn.disabled = false; btn.textContent = '🪄 生成';
+  };
+  img.src = url;
+}
+</script>
+</body>
+</html>
