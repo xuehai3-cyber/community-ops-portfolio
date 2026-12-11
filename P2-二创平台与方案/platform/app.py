@@ -18,8 +18,17 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).parent
 SUCAI = HERE / "素材库"
+# 生成结果目录：本地写仓库目录；云端（Streamlit Cloud 等）文件系统只读，自动降级到临时目录
 OUT = HERE / "生成结果"
-OUT.mkdir(exist_ok=True)
+try:
+    OUT.mkdir(exist_ok=True)
+    _probe = OUT / ".write_test"
+    _probe.touch()
+    _probe.unlink()
+except Exception:
+    import tempfile
+    OUT = Path(tempfile.gettempdir()) / "ai_workshop_outputs"
+    OUT.mkdir(exist_ok=True)
 
 # ---------------- 配置 ----------------
 def load_key():
