@@ -21,42 +21,92 @@
     <h1>AI 二创平台 MVP + 活动方案包</h1>
     <p class="sub">玩家写大白话，平台生成带游戏风格的图。附完整活动方案、奖励梯度、评选机制、版权与审核预案。</p>
     <div class="tags"><span>AIGC</span><span>活动策划</span><span>版权合规</span></div>
-    <div class="detail-meta"><span>对应职责：<b>引导玩家使用 AI 工具参与二创</b></span><span>状态：<b>筹备中</b></span></div>
+    <div class="detail-meta"><span>对应职责：<b>引导玩家使用 AI 工具参与二创</b></span><span>状态：<b style="color:#c98a2e">进行中</b></span></div>
+    <div class="kpis">
+      <div><b>3 个</b><span>创作模板：场景 / 外观 / 四格</span></div>
+      <div><b>2 个</b><span>生图引擎，接口可插拔</span></div>
+      <div><b>7 张</b><span>官方美术参考锚</span></div>
+      <div><b>1 条</b><span>已知坑：负向提示词不生效</span></div>
+    </div>
   </div>
 </div>
 
 <section>
   <div class="wrap">
-    <div class="sec-head"><h2>项目目标</h2><p>验证一件事：零基础玩家能不能自己产出像游戏的内容</p></div>
-    <div class="plan">
-      <h3>要解决的三个真问题</h3>
-      <ul>
-        <li>玩家不会写提示词、不会用 AI 平台，参与门槛高</li>
-        <li>玩家自行生成的内容风格不像游戏，和官方美术脱节</li>
-        <li>自发生成有侵权风险，授权链不在官方手里</li>
-      </ul>
+    <div class="sec-head"><h2>要解决的三个真问题</h2><p>这就是面试叙事核心：为什么官方要自建平台</p></div>
+    <div class="evid">
+      <article>
+        <div class="no">PAIN 01</div>
+        <h4>门槛</h4>
+        <p>玩家不会写提示词、不会用 AI 平台，抗拒心高。平台的答案：大输入框写大白话，后端自动拼装专业画法。</p>
+      </article>
+      <article>
+        <div class="no">PAIN 02</div>
+        <h4>风格</h4>
+        <p>玩家自己拿即梦乱生成，内容和游戏风格脱节。平台的答案：官方美术图做参考锚，模板固定风格骨架。</p>
+      </article>
+      <article>
+        <div class="no">PAIN 03</div>
+        <h4>版权</h4>
+        <p>自发生成有侵权风险，授权链不在官方手里。平台的答案：站内生成自带水印 + 投稿协议 + 人工精选。</p>
+      </article>
     </div>
-    <div class="plan">
-      <h3>计划产出</h3>
-      <ul>
-        <li>平台 MVP：大输入框 + 三个模板（场景复刻 / 外观设计 / 剧情四格）+ 官方美术参考锚</li>
-        <li>真实生成图 10-20 张，记下每个问题与解法</li>
-        <li>活动方案包：主题、时间线、奖励梯度、评选机制、版权与审核预案</li>
-        <li>沉淀 skill：<code>ugc-campaign-kit</code></li>
-      </ul>
-    </div>
-    <div class="plan">
-      <h3>验收标准</h3>
-      <ul>
-        <li>不看说明的零基础玩家能独立走完一次生成</li>
-        <li>生成风格与官方美术对比，能看出同源</li>
-        <li>问题台账完整：门槛、风格、成本、审核各至少一条</li>
-      </ul>
-    </div>
-    <div class="note">状态说明：项目尚未开始。本页是计划页，完成后会替换为成品、截图与复盘。</div>
   </div>
 </section>
 
-<footer><div class="wrap"><p><a href="index.html">← 全部项目</a></p></div></footer>
+<section>
+  <div class="wrap">
+    <div class="sec-head"><h2>平台已跑通</h2><p>本地可演示，截图为实际界面</p></div>
+    <div class="shot" style="max-width:860px">
+      <img src="assets/P2-平台界面.png" alt="平台界面">
+      <div><b>AI 二创工坊（Streamlit）</b><span>一句话进画里 · 示例即点即填 · 生成自动带水印</span></div>
+    </div>
+    <div class="skill-grid" style="margin-top:20px">
+      <div class="panel">
+        <h3>已完成</h3>
+        <p class="hint">平台骨架与生图管线</p>
+        <ul class="checks">
+          <li><b>平台 MVP</b>：大输入框 + 三个模板 + 双引擎（CogView 主力 / Pollinations 兜底）</li>
+          <li><b>示例系统</b>：每个模板配一句话版 + 专业版，同一方向两种输入</li>
+          <li><b>素材库</b>：7 张官方美术图（官网公开素材）做风格参考锚</li>
+          <li><b>管线验证</b>：CogView 真跑通过，7.6 秒/张，自带 AI 生成水印</li>
+          <li><b>版权闭环</b>：站内生成自动加演示水印 + 条款提示</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>进行中 / 待办</h3>
+        <p class="hint">按验收进度更新</p>
+        <ul class="checks">
+          <li>真实生成 10-20 张，逐个记录问题与解法</li>
+          <li>活动方案包：主题、时间线、奖励梯度、评选机制、版权审核预案</li>
+          <li>沉淀 skill：<code>ugc-campaign-kit</code></li>
+          <li>README + 施工日志 + 截图收尾</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><h2>验收标准</h2><p>对照执行手册</p></div>
+    <table class="iter">
+      <tr><th>标准</th><th>怎么验</th></tr>
+      <tr><td>零基础可用</td><td>不看说明的玩家能独立走完一次生成</td></tr>
+      <tr><td>风格对齐</td><td>生成图与官方美术参考对比，能看出同源</td></tr>
+      <tr><td>台账完整</td><td>门槛、风格、成本、审核各至少一条真实记录</td></tr>
+      <tr><td>成本可控</td><td>接口可插拔，方案写明生产环境接即梦/可灵官方 API</td></tr>
+    </table>
+    <div class="note">进度说明：平台已跑通，正在真跑生成与写方案包。本页随进度更新。</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>平台内生成图均为演示产出并带水印，不代表任何官方活动。</p>
+    <p><a href="index.html">← 全部项目</a> · <a href="https://github.com/xuehai3-cyber/community-ops-portfolio" target="_blank" rel="noopener">GitHub 仓库 ↗</a></p>
+  </div>
+</footer>
+
 </body>
 </html>
