@@ -152,7 +152,7 @@ document.querySelectorAll('.shot img').forEach(img => {
   img.addEventListener('click', () => {
     lbImg.src = img.src; lbImg.classList.remove('zoom');
     document.getElementById('lbCap').textContent = img.closest('.shot').querySelector('b').textContent;
-    lb.classList.add('on'); document.body.style.overflow = 'hidden';
+    lb.classList.add('on'); lb.scrollTop = 0; document.body.style.overflow = 'hidden';
   });
 });
 lbImg.addEventListener('click', e => { e.stopPropagation(); lbImg.classList.toggle('zoom'); });
