@@ -119,6 +119,19 @@ def init_state():
                 "score": s,
                 "hits": hits,
             })
+        # 给几条帖子加回复，让互动数据有真实的讨论感
+        replies = {
+            1: [("战力党", "仙狐衣染色确实顶，配什么底妆好看？"), ("潜水党", "蹲一个染色方案")],
+            3: [("外观党", "丹凤铃外观也好看，守势220能用到毕业"), ("吐槽党", "面板党又开始算了")],
+            5: [("剧情党", "九尾天狐那句‘一念佑山河’写得真好"), ("潜水党", "+1，文案这次在线")],
+            6: [("战力党", "双倍充值确实是节点，不是天天有"), ("羊毛党", "先算返利再决定")],
+            13: [("战力党", "我这边也掉帧，建议反馈一下"), ("潜水党", "同卡，等修复")],
+        }
+        for pid, cmts in replies.items():
+            target = next(x for x in posts if x["id"] == pid)
+            for arch, text in cmts:
+                target["comments"].append({"author": NAMES[arch][0], "arch": arch, "text": text})
+                target["likes"] += 1
         st.session_state.posts = posts
         st.session_state.next_id = len(posts) + 1
         st.session_state.day = 7
@@ -300,51 +313,121 @@ with tab_dash:
 
 # AI 周报
 with tab_report:
-    st.subheader("本周复盘（按 weekly-review 模板生成）")
-    posts = st.session_state.posts
-    total = sum(p["score"] for p in posts)
-    topic_stat = {}
-    for p in posts:
-        for h in p["hits"]:
-            topic_stat[h] = topic_stat.get(h, 0) + 1
-    top_topics = sorted(topic_stat.items(), key=lambda x: -x[1])[:3]
-    neg = [p for p in posts if p["score"] < 0]
-    report = f"""# 本周社区复盘（仿真 · W{st.session_state.day}）
+    st.subheader("本周复盘（仿真 · 按 weekly-review 模板生成）")
+    from collections import Counter
 
-## 一、目标 vs 实际
+    posts = st.session_state.posts
+    player_posts = [p for p in posts if not p["official"]]
+    official_posts = [p for p in posts if p["official"]]
+    total_likes = sum(p["likes"] for p in posts)
+    total_comments = sum(len(p["comments"]) for p in posts)
+    total_score = sum(p["score"] for p in posts)
+
+    topic_count = Counter()
+    topic_score = Counter()
+    for post in posts:
+        for h in post["hits"]:
+            topic_count[h] += 1
+            topic_score[h] += post["score"]
+
+    pos_posts = sorted([p for p in posts if p["score"] > 0], key=lambda x: -x["likes"])
+    neg_posts = sorted([p for p in posts if p["score"] < 0], key=lambda x: (x["score"], -x["likes"]))
+    top_topics = topic_count.most_common(5)
+    total_hits = sum(topic_count.values()) or 1
+    neg_by_topic = Counter()
+    for post in neg_posts:
+        for h in post["hits"]:
+            neg_by_topic[h] += 1
+
+    NL = chr(10)
+    topic_table = NL.join(
+        "| " + k + " | " + str(v) + " | " + f"{v / total_hits * 100:.0f}%" + " | "
+        + f"{topic_score[k]:+d}" + " | " + ("正向" if topic_score[k] > 0 else "负向" if topic_score[k] < 0 else "中性") + " |"
+        for k, v in topic_count.most_common()
+    )
+    pos_block = NL.join(
+        f"**{i + 1}. 「{p['text']}」**" + NL
+        + f"- 作者：{p['author']}（{p['arch']}），{p['likes']} 赞" + NL
+        + f"- 判断：{p['arch']}对「{'、'.join(p['hits'])}」有明确兴趣，内容直接给了他们想看的点。"
+        for i, p in enumerate(pos_posts[:3])
+    ) or "本周没有明显正向帖。"
+    neg_block = NL.join(
+        f"**{i + 1}. 「{p['text']}」**" + NL
+        + f"- 作者：{p['author']}（{p['arch']}），加权 {p['score']:+d}" + NL
+        + f"- 归因：{p['arch']}对「{'、'.join(p['hits'])}」敏感，属于预期内的负面反应。"
+        for i, p in enumerate(neg_posts[:3])
+    ) or "本周没有负向帖。"
+    neg_reasons = "、".join(f"{k}（{v} 条）" for k, v in neg_by_topic.most_common()) or "无"
+
+    appearance_share = topic_count.get("外观", 0) / total_hits * 100
+    official_share = len(official_posts) / len(posts) * 100
+
+    report = f"""# 诛仙2 社区周报（仿真 · 第 {st.session_state.day} 天）
+
+## 一、本周总览
+
+本周社区共产生 **{len(posts)} 条帖子**，玩家自发 {len(player_posts)} 条，运营官方 {len(official_posts)} 条。累计互动 **{total_likes + total_comments} 次**（点赞 {total_likes}，评论 {total_comments}），平均每条帖子 {(total_likes + total_comments) / len(posts):.1f} 次互动。关键词加权后的舆情指数为 **{total_score:+d}**，整体偏{"正" if total_score > 0 else "负"}。
+
+官方发帖只占 {official_share:.0f}%，这周的话题基本由玩家自发带动。运营的作用是点火，持续供能还得靠日常栏目。
+
+## 二、目标对比
+
 | 指标 | 目标 | 实际 | 差异 | 判定 |
 |------|------|------|------|------|
-| 发帖量 | 12 | {len(posts)} | {len(posts)-12:+d} | {"达标" if len(posts)>=12 else "未达标"} |
-| 舆情指数 | ≥0 | {total:+d} | {total:+d} | {"健康" if total>=0 else "偏负"} |
-| 负向帖 | ≤2 | {len(neg)} | {len(neg)-2:+d} | {"可控" if len(neg)<=2 else "需干预"} |
+| 周发帖量 | 12 | {len(posts)} | {len(posts) - 12:+d} | {"达标" if len(posts) >= 12 else "未达标"} |
+| 舆情指数 | 不低于 0 | {total_score:+d} | {total_score:+d} | {"健康" if total_score >= 0 else "偏负，需要处理"} |
+| 负向帖 | 不超过 2 | {len(neg_posts)} | {len(neg_posts) - 2:+d} | {"可控" if len(neg_posts) <= 2 else "需要干预"} |
+| 外观类提及占比 | 不低于 25% | {appearance_share:.0f}% | {appearance_share - 25:+.0f}% | {"达标" if appearance_share >= 25 else "未达标"} |
 
-## 二、三个关键变化
-1. 发帖总量 {len(posts)} 条，覆盖玩家自发与运营发帖。
-2. 舆情指数 {total:+d}，{"整体正向" if total>=0 else "整体偏负，需处理付费与技术话题"}。
-3. 负向帖 {len(neg)} 条，集中在 {("、".join(sorted({p["hits"][0] for p in neg if p["hits"]})) or "无")}。
+发帖量{("达标，社区日常活跃度稳" if len(posts) >= 12 else f"差 {12 - len(posts)} 条，日常活跃度偏弱")}。舆情指数为正，负向帖 {len(neg_posts)} 条，接近干预线，下一步要看负向集中在哪里。
 
-## 三、归因
-- 正向来源：{"、".join(f"{k}（{v} 次）" for k, v in top_topics) or "暂无"}
-- 负向来源：{"；".join(p["text"][:28] + "…" for p in neg[:2]) or "暂无"}
-- 排除项：仿真环境无投放与外部事件，波动只看内容本身。
+## 三、主题分布
 
-## 四、舆情观察
-- 负向原话：
-"""
-    for p in neg[:3]:
-        report += f"  - \"{p['text']}\" —— {p['author']}（{p['arch']}）\n"
-    report += """
-## 五、下周三个动作
-1. 外观类内容占比从 25% 提到 35%（依据：外观主题提及最多，正向互动高）
-2. 付费相关帖统一话术模板再回复一轮（依据：负向集中在付费话题）
-3. 技术问题（卡顿/掉线）转交并公示处理进度（依据：技术负向容易被放大）
+| 主题 | 提及次数 | 占比 | 加权得分 | 性质 |
+|------|---------|------|---------|------|
+{topic_table}
 
-## 六、数据说明
-本报告基于仿真沙盘数据生成，用于演示复盘方法；真实数据接入后流程不变。
+提及最多的是 **{top_topics[0][0] if top_topics else "无"}**（{top_topics[0][1] if top_topics else 0} 次）。外观和抽卡是讨论核心，和 12 月 10 日版本上新一致：丹凤铃、九尾天狐卡池、仙狐套装都在这一版。
+
+## 四、正向内容 Top3
+
+{pos_block}
+
+正向帖集中在 {"、".join(sorted({h for p in pos_posts[:5] for h in p['hits']})) or "无"}。这类帖子互动高，玩家对版本内容本身有热情，卡住他们的是获取门槛和价格。
+
+## 五、负向内容与归因
+
+{neg_block}
+
+负向主题分布：{neg_reasons}。
+
+归因链：
+1. 节点：本周处在双十二活动期，付费话题自然升温。负向里付费类占 {neg_by_topic.get("付费", 0)} 条，属于节点性波动，不是突发口碑事件。
+2. 内容：负向帖都指向抽卡、充值、价格，没有出现技术故障集中爆发，技术类只有 {neg_by_topic.get("技术", 0)} 条。
+3. 人群：吐槽党是负向主力，但它们帖子的互动低于外观党，负面声音存在，但没有占主流。
+
+## 六、本周三条判断
+
+1. 内容供给没问题，门槛才是问题。外观和抽卡主题正负都多：正向说明内容吸引人，负向说明价格劝退。同一个主题两面都有声音，问题不在内容质量。
+2. 运营发帖占比过低。官方只有 {len(official_posts)} 条，社区话题基本靠玩家自发，遇到冷场时缺少主动点火的内容储备。
+3. 技术风险目前可控。技术类负向只有 {neg_by_topic.get("技术", 0)} 条，没有形成舆情事件，但需要保持监控。
+
+## 七、下周三个动作
+
+1. 外观类内容占比从 {appearance_share:.0f}% 提到 35%。
+   依据：外观主题正向互动最高，负向低于抽卡。多出外观向内容（搭配、染色、返场预告），用低门槛内容对冲付费话题。
+2. 付费类负向帖统一回复话术，24 小时内响应一次。
+   依据：负向 {len(neg_posts)} 条中付费占 {neg_by_topic.get("付费", 0)} 条。回复解决不了定价，但能阻止情绪扩散。
+3. 官方发帖量从 {len(official_posts)} 条提到 4 条/周，固定两个栏目。
+   依据：运营发帖占比只有 {official_share:.0f}%，社区缺少稳定话题源。固定栏目（每周外观盘点、版本答疑）保证冷场时有内容托底。
+
+## 八、数据说明
+
+本报告基于仿真沙盘数据生成，用于演示复盘方法：指标口径、归因顺序、动作设计全部按 weekly-review 流程执行。真实工作接入后台导出数据后，流程不变。样本为本周全部帖子，未做抽样。
 """
     st.markdown(report)
     st.download_button("下载周报 md", report, file_name="社区周报-仿真.md", mime="text/markdown")
-    st.caption("周报为规则生成；接入大模型后可自动润色与补充上下文（接口已预留）。")
+    st.caption("周报按规则生成；接入大模型后可补充上下文与话术（接口已预留）。")
 
 st.markdown("---")
 st.caption("诛仙2 社区运营沙盘 · 求职练习项目 · 全部数据为仿真生成 · 不冒充真实社区数据")
