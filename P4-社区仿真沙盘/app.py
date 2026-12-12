@@ -12,7 +12,7 @@ from pathlib import Path
 
 import streamlit as st
 
-st.set_page_config(page_title="诛仙2 · 社区运营沙盘（仿真）", page_icon="🏘️", layout="wide")
+st.set_page_config(page_title="诛仙2 · 社区运营复盘台（仿真）", page_icon="🏘️", layout="wide")
 
 # ---------------- 人设 ----------------
 ARCHETYPES = {
@@ -193,7 +193,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 init_state()
-st.title("🏘️ 诛仙2 · 社区运营沙盘")
+st.title("📊 诛仙2 · 社区运营复盘台")
 st.markdown('<div class="sim-banner">⚠️ 仿真演示：本页所有玩家、帖子、数据均为程序模拟生成，用于演示社区运营的「动作 → 反应 → 复盘」链路，不代表真实社区数据。</div>', unsafe_allow_html=True)
 
 def render_post(p):
@@ -430,4 +430,4 @@ with tab_report:
     st.caption("周报按规则生成；接入大模型后可补充上下文与话术（接口已预留）。")
 
 st.markdown("---")
-st.caption("诛仙2 社区运营沙盘 · 求职练习项目 · 全部数据为仿真生成 · 不冒充真实社区数据")
+st.caption("诛仙2 社区运营复盘台 · 含仿真社区演示 · 全部数据为仿真生成 · 不冒充真实社区数据")
