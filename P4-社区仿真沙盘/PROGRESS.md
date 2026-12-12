@@ -22,5 +22,5 @@
 ## 交付物
 
 - `app.py` 复盘台（社区广场 / 运营后台 / 监控雷达 / 数据看板 / AI 周报）
-- 公网：https://community-ops-portfolio-imtkckintg4mnmdmbqbuz.streamlit.app/ （以作品集页面链接为准）
+- 公网：https://community-ops-portfolio-imtmpckintg4mnmdmbqbuz.streamlit.app/ （以作品集页面链接为准）
 - skill：`weekly-review`
