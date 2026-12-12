@@ -199,5 +199,9 @@
   b.addEventListener('click', e => { e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); });
 })();
 </script>
+<script>
+/* 无锚点加载时强制回到顶部（覆盖浏览器滚动恢复） */
+if (!location.hash) { window.scrollTo(0, 0); }
+</script>
 </body>
 </html>

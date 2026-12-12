@@ -159,5 +159,9 @@ lbImg.addEventListener('click', e => { e.stopPropagation(); lbImg.classList.togg
 lb.addEventListener('click', () => { lb.classList.remove('on'); document.body.style.overflow = ''; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { lb.classList.remove('on'); document.body.style.overflow = ''; } });
 </script>
+<script>
+/* 无锚点加载时强制回到顶部（覆盖浏览器滚动恢复） */
+if (!location.hash) { window.scrollTo(0, 0); }
+</script>
 </body>
 </html>

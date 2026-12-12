@@ -89,6 +89,7 @@
         lbImg.classList.remove('zoom');
         document.getElementById('lbCap').textContent = img.closest('.shot').querySelector('b').textContent;
         lb.classList.add('on');
+        lb.scrollTop = 0;
         document.body.style.overflow = 'hidden';
       });
     });
@@ -205,6 +206,10 @@ document.querySelectorAll('.kpis a.kpi').forEach(a => a.addEventListener('click'
   addEventListener('scroll', () => b.classList.toggle('show', scrollY > 600), {passive:true});
   b.addEventListener('click', e => { e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); });
 })();
+</script>
+<script>
+/* 无锚点加载时强制回到顶部（覆盖浏览器滚动恢复） */
+if (!location.hash) { window.scrollTo(0, 0); }
 </script>
 </body>
 </html>
