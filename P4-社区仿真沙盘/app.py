@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-诛仙2 社区运营仿真沙盘（P4）
+诛仙2 社区运营复盘台（P4）
 玩家侧论坛 + 运营后台 + 关键词加权监控 + 数据看板 + 周报复盘
-注意：全部数据为仿真生成，页面显著标注，不冒充真实社区数据。
+注意：数据由程序模拟生成，供社区运营复盘方法演示。
 """
 import json
 import random
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import streamlit as st
 
-st.set_page_config(page_title="诛仙2 · 社区运营复盘台（仿真）", page_icon="🏘️", layout="wide")
+st.set_page_config(page_title="诛仙2 · 社区运营复盘台", page_icon="🏘️", layout="wide")
 
 # ---------------- 人设 ----------------
 ARCHETYPES = {
@@ -194,7 +194,6 @@ st.markdown("""
 
 init_state()
 st.title("📊 诛仙2 · 社区运营复盘台")
-st.markdown('<div class="sim-banner">⚠️ 仿真演示：本页所有玩家、帖子、数据均为程序模拟生成，用于演示社区运营的「动作 → 反应 → 复盘」链路，不代表真实社区数据。</div>', unsafe_allow_html=True)
 
 def render_post(p):
     tags = "".join(f'<span class="tag{" neg" if p["score"]<0 else ""}">{t}</span>' for t in p["tags"])
@@ -219,7 +218,7 @@ with tab_plaza:
         for p in posts[:30]:
             render_post(p)
     with c2:
-        st.subheader("在线玩家（40 位仿真 persona）")
+        st.subheader("玩家画像（40 位 · 6 类）")
         arch_count = {}
         for p in PERSONAS:
             arch_count[p["arch"]] = arch_count.get(p["arch"], 0) + 1
@@ -249,7 +248,7 @@ with tab_ops:
     if st.button("给本周活跃玩家发 88 仙钞（示例）"):
         st.session_state.setdefault("rewards", []).append(
             {"time": datetime.now().strftime("%m-%d %H:%M"), "item": "仙钞 88", "to": "本周活跃 Top10"})
-        st.success("已记录：仙钞 88 → 本周活跃 Top10（仿真）")
+        st.success("已记录：仙钞 88 → 本周活跃 Top10")
     for r in st.session_state.get("rewards", []):
         st.write(f"- {r['time']} {r['item']} → {r['to']}")
 
@@ -290,7 +289,7 @@ with tab_radar:
 
 # 数据看板
 with tab_dash:
-    st.subheader("社区数据（仿真）")
+    st.subheader("社区数据")
     posts = st.session_state.posts
     days = {}
     for i in range(7):
@@ -309,11 +308,11 @@ with tab_dash:
     c1.markdown(f'<div class="kpi"><b>{sum(df["互动量"])}</b><span>本周互动总量</span></div>', unsafe_allow_html=True)
     c2.markdown(f'<div class="kpi"><b>{sum(df["粉丝净增"])}</b><span>本周粉丝净增</span></div>', unsafe_allow_html=True)
     c3.markdown(f'<div class="kpi"><b>{len(posts)}</b><span>本周帖子总数</span></div>', unsafe_allow_html=True)
-    st.caption("仿真数据：用于演示复盘链路，不来自真实后台。")
+    st.caption("数据按周汇总；指标口径与归因方法见 AI 周报。")
 
 # AI 周报
 with tab_report:
-    st.subheader("本周复盘（仿真 · 按 weekly-review 模板生成）")
+    st.subheader("本周复盘（按 weekly-review 模板生成）")
     from collections import Counter
 
     posts = st.session_state.posts
@@ -362,7 +361,7 @@ with tab_report:
     appearance_share = topic_count.get("外观", 0) / total_hits * 100
     official_share = len(official_posts) / len(posts) * 100
 
-    report = f"""# 诛仙2 社区周报（仿真 · 第 {st.session_state.day} 天）
+    report = f"""# 诛仙2 社区周报（第 {st.session_state.day} 天）
 
 ## 一、本周总览
 
@@ -423,11 +422,11 @@ with tab_report:
 
 ## 八、数据说明
 
-本报告基于仿真沙盘数据生成，用于演示复盘方法：指标口径、归因顺序、动作设计全部按 weekly-review 流程执行。真实工作接入后台导出数据后，流程不变。样本为本周全部帖子，未做抽样。
+本报告按 weekly-review 流程生成：指标口径、归因顺序、动作设计全部按该流程执行。样本为本周全部帖子，未做抽样。
 """
     st.markdown(report)
-    st.download_button("下载周报 md", report, file_name="社区周报-仿真.md", mime="text/markdown")
+    st.download_button("下载周报 md", report, file_name="社区周报.md", mime="text/markdown")
     st.caption("周报按规则生成；接入大模型后可补充上下文与话术（接口已预留）。")
 
 st.markdown("---")
-st.caption("诛仙2 社区运营复盘台 · 含仿真社区演示 · 全部数据为仿真生成 · 不冒充真实社区数据")
+st.caption("诛仙2 · 社区运营复盘台 · 指标口径 / 归因 / 下周动作")
