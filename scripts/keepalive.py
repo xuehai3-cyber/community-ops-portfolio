@@ -5,7 +5,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 URL = "https://community-ops-portfolio-imtmpckintg4mnmdmbqbuz.streamlit.app/"
-WAKE_TEXT = "Yes, get this app back up"
+READY_TITLE_KEYWORD = "复盘台"
 
 
 def main() -> int:
@@ -13,32 +13,26 @@ def main() -> int:
         browser = p.chromium.launch()
         page = browser.new_page()
         page.goto(URL, wait_until="domcontentloaded", timeout=90000)
-        page.wait_for_timeout(8000)
+        page.wait_for_timeout(6000)
 
-        body = page.locator("body").inner_text()
-        if "gone to sleep" in body.lower():
+        if page.get_by_text("gone to sleep", exact=False).count():
             try:
-                page.get_by_text(WAKE_TEXT, exact=False).click(timeout=15000)
+                page.get_by_text("Yes, get this app back up", exact=False).first.click(timeout=15000)
                 print("已点击唤醒")
             except Exception as exc:  # noqa: BLE001
                 print("唤醒按钮点击失败：", exc)
-        else:
-            print("应用在线，无需唤醒")
 
         deadline = time.time() + 300
         while time.time() < deadline:
-            page.wait_for_timeout(10000)
-            try:
-                text = page.locator("body").inner_text()
-            except Exception:  # noqa: BLE001
-                text = ""
-            if "帖子流" in text or "社区运营" in text:
-                print("应用已就绪")
+            title = page.title()
+            if READY_TITLE_KEYWORD in title:
+                print("应用已就绪：", title)
                 browser.close()
                 return 0
-            print("等待中……")
+            print("等待中，当前标题：", title)
+            page.wait_for_timeout(10000)
 
-        print("超时未就绪，页面文本：", text[:200])
+        print("超时未就绪，最后标题：", page.title())
         browser.close()
         return 1
 
